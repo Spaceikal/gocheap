@@ -1,0 +1,40 @@
+name: Construire l'APK Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Copier l'appli web dans l'APK
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp index.html manifest.webmanifest sw.js *.png android/app/src/main/assets/www/
+      - name: Compiler
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle assembleDebug --no-daemon
+      - name: Renommer
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk GoCheap.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GoCheap-apk
+          path: GoCheap.apk
+      - name: Publier dans « Releases » (lien fixe pour le téléphone)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk --yes --cleanup-tag || true
+          gh release create apk GoCheap.apk --title "GoCheap — APK Android (build ${{ github.run_number }})" --notes "Télécharger GoCheap.apk sur le téléphone Android, puis l'ouvrir pour l'installer." --latest
