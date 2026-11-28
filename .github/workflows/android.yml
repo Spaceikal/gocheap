@@ -21,10 +21,16 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/www
           cp index.html manifest.webmanifest sw.js *.png android/app/src/main/assets/www/
+      - name: Clé de signature (secret KEYSTORE_B64)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > android/gocheap.keystore; echo "Clé fixe utilisée"; else echo "::warning::Secret KEYSTORE_B64 absent : clé temporaire, l'APK ne pourra pas s'installer par-dessus une version précédente"; fi
       - name: Compiler
         working-directory: android
         env:
           VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: gradle assembleDebug --no-daemon
       - name: Renommer
         run: cp android/app/build/outputs/apk/debug/app-debug.apk GoCheap.apk
