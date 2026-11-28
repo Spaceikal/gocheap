@@ -86,6 +86,19 @@ public class MainActivity extends Activity {
 
     /** Export CSV de l'historique vers le dossier Téléchargements. */
     class Bridge {
+        /** Ouvre l'appli SMS avec le récap du trajet ; à défaut, le menu de partage. */
+        @JavascriptInterface public void sms(final String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"));
+                i.putExtra("sms_body", text);
+                try { startActivity(i); }
+                catch (Exception e) {
+                    Intent s = new Intent(Intent.ACTION_SEND);
+                    s.setType("text/plain"); s.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(s, "Envoyer le récap"));
+                }
+            });
+        }
         @JavascriptInterface public void saveCsv(String text) throws Exception {
             String name = "gocheap-trajets.csv";
             byte[] bytes = text.getBytes(StandardCharsets.UTF_8);

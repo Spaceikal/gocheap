@@ -84,7 +84,12 @@ label.l{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:60
 .maplibregl-popup-content button{margin-top:8px;min-height:36px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:600;padding:0 12px;cursor:pointer}
 .st{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--dark2);border-radius:12px;padding:10px 12px;font-size:14px}
 .st .p{font-weight:800;font-size:16px;white-space:nowrap}.st small{display:block;color:#94a3b8;font-size:12px}
-.st button{min-height:36px;border-radius:9px;border:1px solid #475569;background:transparent;color:#fff;font-weight:600;font-size:13px;padding:0 10px;white-space:nowrap}
+.st button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid #475569;background:transparent;color:#86efac;display:grid;place-items:center}
+.st>div{min-width:0}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts .ghost{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;font-size:13px}
+.ctarow{display:flex;gap:8px}.ctarow .cta{flex:1}
+.resetbtn{flex:none;width:56px;min-height:56px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#94a3b8}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .empty{padding:28px 16px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:16px}
 .trip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
@@ -190,7 +195,7 @@ header{flex-wrap:wrap}.logo i{flex:none}
     </div>
     <div class="hint" id="priceInfo">Chargement des prix officiels…</div>
   </div>
-  <button class="cta" id="go">Calculer le coût</button>
+  <div class="ctarow"><button class="cta" id="go">Calculer le coût</button><button class="resetbtn" id="reset" aria-label="Tout effacer et recommencer" title="Tout effacer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
  </div>
 
  <div class="grid">
@@ -240,13 +245,15 @@ header{flex-wrap:wrap}.logo i{flex:none}
       <div class="grid" style="gap:8px" id="stBox" hidden>
         <div class="between"><b style="font-size:15px" id="stTitle">Stations les moins chères sur le trajet</b></div>
         <div class="legend"><span><i style="background:#16a34a"></i>parmi les moins chères</span><span><i style="background:#d97706"></i>dans la moyenne</span><span><i style="background:#dc2626"></i>plus chères</span></div>
+        <div class="hint" style="color:#94a3b8;margin-top:-4px">Touchez la coche verte pour recalculer avec le prix d'une station.</div>
         <div id="stList" class="grid" style="gap:6px"></div>
       </div>
     </div>
     <div class="warn" id="rWarn" hidden></div>
-    <div class="row">
-      <button class="ghost" id="save">Enregistrer le trajet</button>
-      <button class="ghost" id="copy">Copier le résumé</button>
+    <div class="acts">
+      <button class="ghost" id="save"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Enregistrer</button>
+      <button class="ghost" id="copy"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier</button>
+      <button class="ghost" id="sms"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>SMS</button>
     </div>
   </div>
   <div class="card" id="recent">
@@ -618,7 +625,7 @@ function renderStations(c){
   box.hidden=false;
   $('#stTitle').textContent=`${FUELS[st.fuel].n} : stations les moins chères sur le trajet (${st.list.length} à moins de 3 km)`;
   if(!st.list.length){$('#stList').innerHTML=`<div class="hint" style="color:#94a3b8">${st.err?'Prix des stations indisponibles pour le moment.':'Aucune station trouvée à proximité du trajet.'}</div>`;return}
-  $('#stList').innerHTML=st.list.slice(0,5).map(s=>{const gain=(c.price-s.p)*c.L;return`<div class="st"><div><span class="p" style="color:${s.p<=st.list[0].p+0.0005?'#86efac':'#fff'}">${num(s.p,3)} €</span> · ${esc(s.ville)}<small>${esc(s.adresse)} · à ${num(s.at,0)} km du départ${s.off>0.4?` · détour ~${num(s.off*2,1)} km`:''}${s.h24==='Oui'?' · 24/24':''}${gain>0.05?` · −${eur(gain)} sur ce trajet`:''}</small></div><button data-usest="${esc(String(s.id))}">Utiliser ce prix</button></div>`}).join('');
+  $('#stList').innerHTML=st.list.slice(0,5).map(s=>{const gain=(c.price-s.p)*c.L;return`<div class="st"><div><span class="p" style="color:${s.p<=st.list[0].p+0.0005?'#86efac':'#fff'}">${num(s.p,3)} €</span> · ${esc(s.ville)}<small>${esc(s.adresse)} · à ${num(s.at,0)} km du départ${s.off>0.4?` · détour ~${num(s.off*2,1)} km`:''}${s.h24==='Oui'?' · 24/24':''}${gain>0.05?` · −${eur(gain)} sur ce trajet`:''}</small></div><button data-usest="${esc(String(s.id))}" aria-label="Utiliser ce prix : ${num(s.p,3)} € à ${esc(s.ville)}" title="Utiliser ce prix"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button></div>`}).join('');
 }
 function drawStationPins(){
   (S.spins||[]).forEach(m=>m.remove());S.spins=[];
@@ -721,8 +728,22 @@ $('#v-trajet').addEventListener('input',()=>renderBudget());$('#v-trajet').addEv
 ['dDrive','dPax','dToll','dTollX'].forEach(id=>$('#'+id).addEventListener('input',render));
 $('#dTollMode').value=store.get('tollMode','auto');$('#dTollMode').addEventListener('change',()=>{store.set('tollMode',$('#dTollMode').value);render()});
 $('#save').onclick=saveTrip;
-$('#copy').onclick=()=>{if(!S.last)return;const c=compute(S.last);const t=`${c.from} → ${c.to}${c.ar===2?' (aller-retour)':''} : ${num(c.km,0)} km, ${num(c.L)} L de ${FUELS[c.fuel].n} à ${num(c.price,3)} €/L ${c.tollTot>0?` + ${eur(c.tollTot)} de péage`:''} = ${eur(c.total)}${c.pax>1?` (${eur(c.perPax)} par personne)`:''} — ${c.veh.name}`;
+function recap(){if(!S.last)return null;const c=compute(S.last);
+  return `${c.from} → ${c.to}${c.ar===2?' (aller-retour)':''} : ${num(c.km,0)} km, ${num(c.L)} L de ${FUELS[c.fuel].n} à ${num(c.price,3)} €/L${c.tollTot>0?` + ${eur(c.tollTot)} de péage`:''} = ${eur(c.total)}${c.pax>1?` (${eur(c.perPax)} par personne)`:''} — ${c.veh.name}. Calculé avec GoCheap.`}
+$('#copy').onclick=()=>{const t=recap();if(!t)return;
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Résumé copié')).catch(()=>{prompt?.('Copiez le résumé :',t)})};
+$('#sms').onclick=()=>{const t=recap();if(!t)return;
+  if(window.GoCheapAndroid?.sms){try{GoCheapAndroid.sms(t);return}catch(e){}}
+  location.href='sms:?&body='+encodeURIComponent(t)};
+/* Remise à zéro : efface le trajet en cours, garde véhicule, prix, garage et historique */
+$('#reset').onclick=()=>{
+  S.from=S.to=null;S.last=null;S.tA=null;S.stations=null;S.local=null;S.fitKey=null;
+  ['from','to','kmManual','bAmount'].forEach(id=>$('#'+id).value='');
+  if(!$('#kmBox').hidden)$('#kmToggle').click();
+  $('#dDrive').value='1';$('#bDrive').value='1';$('#dPax').value='1';$('#dToll').value='0';$('#dTollX').value='0';
+  setAr(1);$('#res').hidden=true;if(S.mode!=='simple')$('.seg2 button[data-m=simple]').click();
+  if($('#psrc').value!=='man'){$('#psrc').value='nat'}updatePrice();renderBudget();
+  scrollTo({top:0,behavior:'smooth'});(S.qm==='budget'?$('#bAmount'):$('#from')).focus();toast('Prêt pour un nouveau calcul')};
 $('#exp').onclick=exportCsv;$('#imp').onchange=e=>e.target.files[0]&&importCsv(e.target.files[0]);
 $('#wipe').onclick=async()=>{if(hist.length&&await ask('Effacer tout l\'historique ?','Cette action est définitive sur cet appareil. Pensez à exporter en CSV avant.')){hist=[];store.set('hist',hist);renderHist();renderRecent()}};
 $('#hVeh').onchange=renderHist;$('#hSearch').oninput=renderHist;
