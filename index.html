@@ -125,7 +125,24 @@ header{flex-wrap:wrap}.logo i{flex:none}
 <!-- ===== TRAJET ===== -->
 <section id="v-trajet" class="grid two">
  <div class="grid">
-  <div class="card">
+  <div class="seg" id="qmSeg" role="group" aria-label="Que voulez-vous calculer ?">
+    <button data-qm="trip" aria-pressed="true">Coût d'un trajet</button>
+    <button data-qm="budget" aria-pressed="false">Km pour un budget</button>
+  </div>
+  <div class="card" id="budgetCard" hidden>
+    <h2>Mon budget carburant</h2>
+    <label class="l">Montant (€)<input class="inp" id="bAmount" type="number" min="1" step="1" inputmode="decimal" placeholder="ex. 50"></label>
+    <div class="row" id="bChips" role="group" aria-label="Montants rapides">
+      <button class="chip" data-amt="10" style="flex:1 0 56px">10 €</button>
+      <button class="chip" data-amt="15" style="flex:1 0 56px">15 €</button>
+      <button class="chip" data-amt="20" style="flex:1 0 56px">20 €</button>
+      <button class="chip" data-amt="30" style="flex:1 0 56px">30 €</button>
+      <button class="chip" data-amt="50" style="flex:1 0 56px">50 €</button>
+      <button class="chip" data-amt="plein" style="flex:1 0 56px">Le plein</button>
+    </div>
+    <label class="l">Conduite<select class="inp" id="bDrive"><option value="0.9">Éco (−10 %)</option><option value="1" selected>Normale</option><option value="1.15">Dynamique (+15 %)</option></select></label>
+  </div>
+  <div class="card" id="tripCard">
     <div class="field"><span class="dot"></span><div style="flex:1"><small>DÉPART</small><input id="from" autocomplete="off" placeholder="Ville ou adresse" aria-label="Départ"></div>
       <button class="ico" id="locate" aria-label="Utiliser ma position" style="border:0;width:40px;height:40px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
       <div class="sugg" id="sg-from" hidden></div></div>
@@ -177,6 +194,16 @@ header{flex-wrap:wrap}.logo i{flex:none}
  </div>
 
  <div class="grid">
+  <div class="res" id="resB" hidden>
+    <div><div style="font-size:14px;color:#94a3b8" id="bLabel">Distance possible</div><div class="big" id="bKm">—</div><div style="font-size:14px;color:#cbd5e1" id="bVeh"></div></div>
+    <div class="kpis">
+      <div class="kpi"><span>Litres</span><b id="bL"></b></div>
+      <div class="kpi"><span>Aller-retour</span><b id="bAR"></b></div>
+      <div class="kpi"><span>Réservoir</span><b id="bTank"></b></div>
+    </div>
+    <div class="lines" id="bLines"></div>
+    <div class="hint" style="color:#cbd5e1" id="bHint"></div>
+  </div>
   <div class="res" id="res" hidden>
     <div class="between">
       <div class="seg2" role="group" aria-label="Niveau de détail">
@@ -358,6 +385,7 @@ function updatePrice(){
   else if(nat){p=nat;info=`${fu.n} : moyenne nationale officielle actuelle${src!=='nat'?' (choisissez d\'abord un départ pour le prix local)':''}.`}
   else{p=fu.def;info='Prix officiels indisponibles hors connexion : valeur par défaut, modifiable.'}
   $('#price').value=p.toFixed(3);
+  setTimeout(renderBudget,0);
   $('#priceInfo').textContent=info+(nat&&loc?.avg?` Nationale : ${num(nat,3)} € · locale : ${num(loc.avg,3)} €.`:'');
 }
 
@@ -475,6 +503,37 @@ async function go(){
   }catch(e){toast(e.message||'Calcul impossible')}
   btn.disabled=false;btn.textContent='Calculer le coût';
 }
+/* ---------- Mode budget : combien de km pour X € ---------- */
+function setQm(m){
+  S.qm=m; store.set('qm',m);
+  $$('#qmSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.qm===m));
+  const bud=m==='budget';
+  $('#tripCard').hidden=bud; $('#budgetCard').hidden=!bud;
+  $('#res').hidden=bud||!S.last; $('#resB').hidden=!bud;
+  $('#go').textContent=bud?'Calculer les kilomètres':'Calculer le coût';
+  if(bud)renderBudget();
+}
+function renderBudget(){
+  if(S.qm!=='budget')return;
+  const amt=parseFloat($('#bAmount').value), price=parseFloat($('#price').value), v=vehicleForCalc(), drive=parseFloat($('#bDrive').value)||1;
+  $$('#bChips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.amt===String(amt)||(b.dataset.amt==='plein'&&S.bPlein&&+amt===S.bPlein)));
+  if(!(amt>0)||!(price>0)||!v){$('#bKm').textContent='—';$('#bLabel').textContent='Saisissez un montant';$('#bVeh').textContent=v?`${v.name} · ${num(v.cons)} L/100 km`:'Indiquez la consommation du véhicule';
+    ['bL','bAR','bTank'].forEach(id=>$('#'+id).textContent='');$('#bLines').innerHTML='';$('#bHint').textContent='';return}
+  const cons=v.cons*drive, L=amt/price, km=L/cons*100, fu=FUELS[S.fuel];
+  $('#bLabel').textContent=`Avec ${eur(amt)} de ${fu.n}, vous pouvez rouler environ`;
+  $('#bKm').textContent=`${num(km,0)} km`;
+  $('#bVeh').textContent=`${v.name} · ${num(cons)} L/100 km · ${num(price,3)} €/L`;
+  $('#bL').textContent=`${num(L)} L`;
+  $('#bAR').textContent=`${num(km/2,0)} km`;
+  $('#bTank').textContent=v.tank?`${num(L/v.tank*100,0)} %`:'—';
+  const lines=[['Consommation retenue',`${num(cons)} L/100 km`],[`Prix ${fu.n}`,`${num(price,3)} €/L`],['Coût au km',num(price*cons/100,3)+' €'],['Coût aux 100 km',eur(price*cons)]];
+  if(v.tank){lines.push(['Un plein ('+v.tank+' L)',`${eur(v.tank*price)} · ≈ ${num(v.tank/cons*100,0)} km`]);if(L>v.tank)lines.push(['Attention',`${num(L/v.tank,1)} pleins : plus qu'un réservoir`])}
+  lines.push(['CO₂ émis (approx.)',`${num(L*fu.co2,0)} kg`]);
+  $('#bLines').innerHTML=lines.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+  const t=hist[0];
+  $('#bHint').textContent=(t?`Votre dernier trajet ${t.from} → ${t.to} (${num(t.km*t.ar,0)} km) : ce budget le couvre ${num(km/(t.km*t.ar),1)} fois. `:'')+'Kilomètres sur route, péages non compris.';
+}
+
 function render(){
   if(!S.last) return; const c=compute(S.last);
   $('#rCost').textContent=eur(S.mode==='detail'&&(c.tollTot>0)?c.total:c.fc);
@@ -640,6 +699,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.redo)redo(b.dataset.redo);if(b.dataset.del)del(b.dataset.del);
   if(b.dataset.fam){setFam(b.dataset.fam);loadLocal()}
   if(b.dataset.usest){useStation(b.dataset.usest)}
+  if(b.dataset.qm)setQm(b.dataset.qm);
+  if(b.dataset.amt){const v=vehicleForCalc(),pr=parseFloat($('#price').value);if(b.dataset.amt==='plein'){if(v?.tank&&pr>0){S.bPlein=+(v.tank*pr).toFixed(2);$('#bAmount').value=S.bPlein}else toast('Réservoir inconnu : saisissez-le en saisie libre')}else $('#bAmount').value=b.dataset.amt;renderBudget()}
   if(b.dataset.fav){favId=b.dataset.fav;store.set('fav',favId);fillVeh();renderGarage()}
   if(b.dataset.gdel){garage=garage.filter(v=>v.id!==b.dataset.gdel);store.set('garage',garage);fillVeh();renderGarage()}
   if(b.dataset.f){S.fuel=b.dataset.f;renderFuels();if($('#psrc').value==='man')$('#psrc').value='nat';updatePrice();loadLocal()}
@@ -655,7 +716,8 @@ $('#psrc').onchange=()=>{if($('#psrc').value!=='nat'&&$('#psrc').value!=='man')l
 $('#price').oninput=()=>{$('#psrc').value='man';$('#priceInfo').textContent='Prix saisi par vous.'};
 $('#swap').onclick=()=>{[S.from,S.to]=[S.to,S.from];const a=$('#from').value;$('#from').value=$('#to').value;$('#to').value=a;loadLocal()};
 $('#locate').onclick=()=>{if(!navigator.geolocation){toast('Position indisponible');return}navigator.geolocation.getCurrentPosition(async p=>{try{const j=await (await fetch(`https://api-adresse.data.gouv.fr/reverse/?lon=${p.coords.longitude}&lat=${p.coords.latitude}`)).json();const f=j.features[0];S.from={l:f.properties.label,city:f.properties.city,c:f.geometry.coordinates};$('#from').value=f.properties.label;loadLocal()}catch(e){toast('Adresse introuvable')}},()=>toast('Position refusée ou indisponible'))};
-$('#go').onclick=go;
+$('#go').onclick=()=>{if(S.qm==='budget'){renderBudget();if(innerWidth<900)$('#resB').scrollIntoView({behavior:'smooth',block:'start'})}else go()};
+$('#v-trajet').addEventListener('input',()=>renderBudget());$('#v-trajet').addEventListener('change',()=>renderBudget());
 ['dDrive','dPax','dToll','dTollX'].forEach(id=>$('#'+id).addEventListener('input',render));
 $('#dTollMode').value=store.get('tollMode','auto');$('#dTollMode').addEventListener('change',()=>{store.set('tollMode',$('#dTollMode').value);render()});
 $('#save').onclick=saveTrip;
@@ -666,6 +728,7 @@ $('#wipe').onclick=async()=>{if(hist.length&&await ask('Effacer tout l\'historiq
 $('#hVeh').onchange=renderHist;$('#hSearch').oninput=renderHist;
 
 autocomplete('from');autocomplete('to');fillVeh();renderRecent();loadNat();
+setQm(store.get('qm','trip'));
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
