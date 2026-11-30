@@ -5,6 +5,8 @@ import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.provider.ContactsContract;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +25,20 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
     private GeolocationPermissions.Callback geoCb; private String geoOrigin;
+    private String pendingSms;
+
+    /** Ouvre Messages sur la conversation du numéro (ou une nouvelle conversation), texte prérempli. */
+    private void openSms(String number, String text) {
+        Uri to = Uri.parse("smsto:" + (number == null ? "" : Uri.encode(number)));
+        Intent i = new Intent(Intent.ACTION_SENDTO, to);
+        i.putExtra("sms_body", text);
+        try { startActivity(i); }
+        catch (Exception e) {
+            Intent s = new Intent(Intent.ACTION_SEND);
+            s.setType("text/plain"); s.putExtra(Intent.EXTRA_TEXT, text);
+            startActivity(Intent.createChooser(s, "Envoyer le récap"));
+        }
+    }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -67,6 +83,7 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Bridge(), "GoCheapAndroid");
+        if (b != null) pendingSms = b.getString("pendingSms");
         if (b != null) web.restoreState(b); else web.loadUrl("https://" + HOST + "/www/index.html");
     }
 
@@ -77,12 +94,23 @@ public class MainActivity extends Activity {
         }
     }
     @Override protected void onActivityResult(int code, int result, Intent data) {
+        if (code == 3) {
+            String text = pendingSms; pendingSms = null;
+            if (result != RESULT_OK || data == null || data.getData() == null || text == null) return; // choix annulé
+            String number = null;
+            try (Cursor c = getContentResolver().query(data.getData(),
+                    new String[]{ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, null)) {
+                if (c != null && c.moveToFirst()) number = c.getString(0);
+            } catch (Exception ignored) {}
+            openSms(number, text);
+            return;
+        }
         if (code == 2 && fileCb != null) {
             fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             fileCb = null;
         } else super.onActivityResult(code, result, data);
     }
-    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
+    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); o.putString("pendingSms", pendingSms); }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 
     /** Export CSV de l'historique vers le dossier Téléchargements. */
@@ -100,17 +128,13 @@ public class MainActivity extends Activity {
                 startActivity(Intent.createChooser(s, "Envoyer le récap"));
             });
         }
-        /** Ouvre l'appli SMS avec le récap du trajet ; à défaut, le menu de partage. */
+        /** SMS : choix du contact dans le répertoire, puis Messages s'ouvre sur sa conversation avec le récap prérempli. */
         @JavascriptInterface public void sms(final String text) {
             runOnUiThread(() -> {
-                Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"));
-                i.putExtra("sms_body", text);
-                try { startActivity(i); }
-                catch (Exception e) {
-                    Intent s = new Intent(Intent.ACTION_SEND);
-                    s.setType("text/plain"); s.putExtra(Intent.EXTRA_TEXT, text);
-                    startActivity(Intent.createChooser(s, "Envoyer le récap"));
-                }
+                pendingSms = text;
+                Intent pick = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
+                try { startActivityForResult(pick, 3); }
+                catch (Exception e) { pendingSms = null; openSms(null, text); }
             });
         }
         @JavascriptInterface public void saveCsv(String text) throws Exception {
