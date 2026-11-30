@@ -418,23 +418,27 @@ function onVeh(){
 const ESS_FACTOR=1.2; /* estimation : une version essence consomme ~20 % de plus que la diesel */
 function setFam(f,fromVeh){
   const v=curVeh(); S.fam=f;
-  $$('#fam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fam===f));
+  const bi=v.fam==='gpl'; // GPL : bicarburation GPL / essence
+  const opts=bi?[['gpl','GPL'],['essence','Essence']]:[['diesel','Diesel'],['essence','Essence']];
+  $('#fam').innerHTML=opts.map(([k,n])=>`<button data-fam="${k}" aria-pressed="${k===f}">${n}</button>`).join('');
   let c=v.cons, note='';
-  if(!fromVeh&&f!==v.fam&&v.fam!=='gpl'){c=f==='essence'?v.cons*ESS_FACTOR:v.cons/ESS_FACTOR;
-    note=`Consommation estimée pour une version ${f} (${f==='essence'?'+':'−'}20 % environ) : ajustez-la si vous connaissez la vôtre.`}
+  if(!fromVeh&&f!==v.fam){
+    if(bi){c=v.cons/ESS_FACTOR;note='Consommation estimée en roulant à l\'essence (environ 20 % de moins qu\'au GPL) : ajustez-la si vous connaissez la vôtre.'}
+    else{c=f==='essence'?v.cons*ESS_FACTOR:v.cons/ESS_FACTOR;
+      note=`Consommation estimée pour une version ${f} (${f==='essence'?'+':'−'}20 % environ) : ajustez-la si vous connaissez la vôtre.`}}
   $('#cons').value=c.toFixed(1); $('#famInfo').hidden=!note; $('#famInfo').textContent=note;
-  const fam=FAMILY[f]||FAMILY.essence; if(!fam.includes(S.fuel)) S.fuel=fam[0];
+  const fam=f==='gpl'?['gpl']:(FAMILY[f]||FAMILY.essence); if(!fam.includes(S.fuel)) S.fuel=fam[0];
   renderFuels(); if(!fromVeh) updatePrice();
 }
 function renderFuels(){
-  const fam=FAMILY[freeMode()?$('#fFuel').value:S.fam]||FAMILY.essence;
+  const fam=freeMode()?(FAMILY[$('#fFuel').value]||FAMILY.essence):(S.fam==='gpl'?['gpl']:(FAMILY[S.fam]||FAMILY.essence));
   $('#fuels').innerHTML=fam.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${k===S.fuel}">${FUELS[k].n}</button>`).join('');
 }
 const freeMode=()=>!$('#freeBox').hidden;
 function vehicleForCalc(){
   if(freeMode()){const c=parseFloat($('#fCons').value);if(!(c>0))return null;return{id:'free',name:$('#fName').value.trim()||'Véhicule saisi',fam:$('#fFuel').value,cons:c,tank:parseFloat($('#fTank').value)||null}}
   const v=curVeh(), c=parseFloat($('#cons').value);
-  return{...v,fam:S.fam,cons:c>0?c:v.cons,name:v.name+(S.fam!==v.fam?` (version ${S.fam})`:'')};
+  return{...v,fam:S.fam,cons:c>0?c:v.cons,name:v.name+(S.fam===v.fam?'':v.fam==='gpl'?' (à l\'essence)':` (version ${S.fam})`)};
 }
 
 /* ---------- Prix officiels ---------- */
