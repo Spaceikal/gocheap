@@ -38,9 +38,20 @@ jobs:
         with:
           name: GoCheap-apk
           path: GoCheap.apk
-      - name: Publier dans « Releases » (lien fixe pour le téléphone)
+      - name: Publier dans « Releases » (lien fixe pour le téléphone + e-mail aux abonnés)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          MSG="$(git log -1 --format=%s)"
+          DATE="$(TZ=Europe/Paris date '+%d/%m/%Y à %H:%M')"
+          cat > notes.md <<EOF
+          ## Nouveauté
+          ${MSG}
+
+          ## Installer sur le téléphone
+          **[Télécharger GoCheap.apk](https://github.com/${{ github.repository }}/releases/download/apk/GoCheap.apk)** — puis ouvrir le fichier et toucher « Mettre à jour ».
+
+          Version ${{ github.run_number }} · compilée le ${DATE}
+          EOF
           gh release delete apk --yes --cleanup-tag || true
-          gh release create apk GoCheap.apk --title "GoCheap — APK Android (build ${{ github.run_number }})" --notes "Télécharger GoCheap.apk sur le téléphone Android, puis l'ouvrir pour l'installer." --latest
+          gh release create apk GoCheap.apk --title "GoCheap v1.${{ github.run_number }} — ${MSG}" --notes-file notes.md --latest
