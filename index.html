@@ -157,6 +157,22 @@ header{flex-wrap:wrap}.logo i{flex:none}
 .shake{animation:shake .35s}
 .me{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,.25)}
 header .logo{flex:1}
+.vstops{display:flex;flex-direction:column;gap:0}
+.vstop{position:relative;display:flex;flex-direction:column;gap:8px;padding:10px 0 12px 28px}
+.vstop::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--line)}
+.vstop:first-child::before{top:22px}.vstop:last-child::before{bottom:calc(100% - 22px)}
+.vstop .pt{position:absolute;left:2px;top:16px;width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--acc)}
+.vstop.first .pt{background:var(--acc)}
+.vstop .vrowi{display:flex;gap:8px;align-items:center}
+.vstop .field{flex:1;padding:6px 10px}
+.vstop .vx{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:20px}
+.vstop .vn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vstop .vn .inp{min-height:42px}
+.vbars{display:flex;flex-direction:column;gap:8px}
+.vbar{display:grid;grid-template-columns:92px minmax(0,1fr) 78px;gap:8px;align-items:center;font-size:13px}
+.vbar .tr{height:10px;border-radius:999px;background:var(--dark2);overflow:hidden}.vbar .tr i{display:block;height:100%;border-radius:999px}
+.vbar b{text-align:right;white-space:nowrap}
+#qmSeg button{padding:0 4px}
 .addveh{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(37,99,235,.3)}
 .addveh[aria-expanded=true]{transform:rotate(45deg)}
 .gform{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
@@ -222,8 +238,28 @@ header .logo{flex:1}
 <section id="v-trajet" class="grid two">
  <div class="grid">
   <div class="seg" id="qmSeg" role="group" aria-label="Que voulez-vous calculer ?">
-    <button data-qm="trip" aria-pressed="true">Coût d'un trajet</button>
-    <button data-qm="budget" aria-pressed="false">Km pour un budget</button>
+    <button data-qm="trip" aria-pressed="true">Coût trajet</button>
+    <button data-qm="budget" aria-pressed="false">Km / budget</button>
+    <button data-qm="voyage" aria-pressed="false">Voyage</button>
+  </div>
+  <div class="card" id="voyageCard" hidden>
+    <div class="between"><h2 style="margin:0">Mon voyage</h2><button class="link" id="vClear">Nouveau voyage</button></div>
+    <div class="f2">
+      <label class="l">Voyageurs<input class="inp" id="vPax" type="number" min="1" max="12" inputmode="numeric" value="2"></label>
+      <label class="l">Chambres<input class="inp" id="vRooms" type="number" min="1" max="6" inputmode="numeric" value="1"></label>
+    </div>
+    <div id="vStops" class="vstops"></div>
+    <button class="chip" id="vAddStop" style="flex:none;min-height:46px">+ Ajouter une étape</button>
+    <label class="l" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px"><input type="checkbox" id="vRet" checked style="width:22px;height:22px">Retour au point de départ</label>
+    <div class="f2">
+      <label class="l">Repas (€/jour/pers.)<input class="inp" id="vMeal" type="number" min="0" step="1" inputmode="decimal" value="25"></label>
+      <label class="l">Autres frais (€)<input class="inp" id="vOther" type="number" min="0" step="1" inputmode="decimal" value="0" placeholder="parking, visites…"></label>
+    </div>
+    <div class="l">Marge pour imprévus
+      <div class="seg" id="vMargin" role="group" aria-label="Marge pour imprévus" style="margin-top:4px">
+        <button data-vm="0" aria-pressed="false">0 %</button><button data-vm="5" aria-pressed="false">5 %</button><button data-vm="10" aria-pressed="true">10 %</button><button data-vm="15" aria-pressed="false">15 %</button>
+      </div>
+    </div>
   </div>
   <div class="card" id="budgetCard" hidden>
     <h2>Mon budget carburant</h2>
@@ -290,6 +326,24 @@ header .logo{flex:1}
  </div>
 
  <div class="grid">
+  <div class="res" id="resV" hidden>
+    <div><div style="font-size:14px;color:#94a3b8">Budget total du voyage</div><div class="big" id="vTotal">—</div><div style="font-size:14px;color:#cbd5e1" id="vRoute"></div></div>
+    <div class="kpis">
+      <div class="kpi"><span>Par personne</span><b id="vPer"></b></div>
+      <div class="kpi"><span>Par jour</span><b id="vDay"></b></div>
+      <div class="kpi"><span>Distance</span><b id="vKm"></b></div>
+    </div>
+    <div class="vbars" id="vBars"></div>
+    <div class="lines" id="vLegs"></div>
+    <div id="mapV" style="height:300px;border-radius:14px;overflow:hidden;background:var(--dark2)"></div>
+    <div class="hint" style="color:#94a3b8" id="vNote"></div>
+    <div class="acts">
+      <button class="ghost" id="vSave"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Enregistrer</button>
+      <button class="ghost" id="vCopy"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier</button>
+      <button class="ghost" id="vSms"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>SMS</button>
+      <button class="ghost" id="vWa"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg>WhatsApp</button>
+    </div>
+  </div>
   <div class="res" id="resB" hidden>
     <div><div style="font-size:14px;color:#94a3b8" id="bLabel">Distance possible</div><div class="big" id="bKm">—</div><div style="font-size:14px;color:#cbd5e1" id="bVeh"></div></div>
     <div class="kpis">
@@ -633,11 +687,12 @@ async function go(){
 function setQm(m){
   S.qm=m; store.set('qm',m);
   $$('#qmSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.qm===m));
-  const bud=m==='budget';
-  $('#tripCard').hidden=bud; $('#budgetCard').hidden=!bud;
-  $('#res').hidden=bud||!S.last; $('#resB').hidden=!bud;
-  $('#go').textContent=bud?'Calculer les kilomètres':'Calculer le coût';
-  if(bud)renderBudget();
+  const bud=m==='budget', voy=m==='voyage';
+  $('#tripCard').hidden=bud||voy; $('#budgetCard').hidden=!bud; $('#voyageCard').hidden=!voy;
+  $('#res').hidden=bud||voy||!S.last; $('#resB').hidden=!bud; $('#resV').hidden=!voy||!S.vres;
+  $('#recent').hidden=voy;
+  $('#go').textContent=bud?'Calculer les kilomètres':voy?'Calculer le voyage':'Calculer le coût';
+  if(bud)renderBudget(); if(voy)renderStops();
 }
 function renderBudget(){
   if(S.qm!=='budget')return;
@@ -867,7 +922,7 @@ $('#psrc').onchange=()=>{if($('#psrc').value!=='nat'&&$('#psrc').value!=='man')l
 $('#price').oninput=()=>{$('#psrc').value='man';$('#priceInfo').textContent='Prix saisi par vous.'};
 $('#swap').onclick=()=>{[S.from,S.to]=[S.to,S.from];const a=$('#from').value;$('#from').value=$('#to').value;$('#to').value=a;loadLocal()};
 $('#locate').onclick=()=>{if(!navigator.geolocation){toast('Position indisponible');return}navigator.geolocation.getCurrentPosition(async p=>{try{const j=await (await fetch(`https://api-adresse.data.gouv.fr/reverse/?lon=${p.coords.longitude}&lat=${p.coords.latitude}`)).json();const f=j.features[0];S.from={l:f.properties.label,city:f.properties.city,c:f.geometry.coordinates};$('#from').value=f.properties.label;loadLocal()}catch(e){toast('Adresse introuvable')}},()=>toast('Position refusée ou indisponible'))};
-$('#go').onclick=()=>{if(S.qm==='budget'){renderBudget();if(innerWidth<900)$('#resB').scrollIntoView({behavior:'smooth',block:'start'})}else go()};
+$('#go').onclick=()=>{if(S.qm==='budget'){renderBudget();if(innerWidth<900)$('#resB').scrollIntoView({behavior:'smooth',block:'start'})}else if(S.qm==='voyage')calcVoyage();else go()};
 $('#v-trajet').addEventListener('input',()=>renderBudget());$('#v-trajet').addEventListener('change',()=>renderBudget());
 ['dDrive','dPax','dToll','dTollX'].forEach(id=>$('#'+id).addEventListener('input',render));
 $('#dTollMode').value=store.get('tollMode','auto');$('#dTollMode').addEventListener('change',()=>{store.set('tollMode',$('#dTollMode').value);render()});
@@ -1039,6 +1094,113 @@ function gate(){
   if(act){act.pin?screenPin(act):enterProfile(act)}else if(ps.length)screenPick();else screenCreate();
 }
 
+
+/* ---------- Mode Voyage : étapes, hôtels, repas, marge ---------- */
+const V=Object.assign({pax:2,rooms:1,meal:25,other:0,margin:10,ret:true,stops:[]},store.raw('voyage',{}));
+if(!V.stops.length)V.stops=[{uid:'a',label:'',nights:0,price:0},{uid:'b',label:'',nights:1,price:80}];
+const saveV=()=>store.rawSet('voyage',V);
+function syncVForm(){$('#vPax').value=V.pax;$('#vRooms').value=V.rooms;$('#vMeal').value=V.meal;$('#vOther').value=V.other;$('#vRet').checked=V.ret;
+  $$('#vMargin button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vm===V.margin))}
+function renderStops(){
+  syncVForm();
+  $('#vStops').innerHTML=V.stops.map((s,i)=>{const first=i===0,last=i===V.stops.length-1;return `<div class="vstop${first?' first':''}">
+    <span class="pt" aria-hidden="true"></span>
+    <div class="vrowi"><div class="field"><div style="flex:1"><small>${first?'DÉPART':last&&!V.ret?'ARRIVÉE':'ÉTAPE '+i}</small><input id="vs_${s.uid}" autocomplete="off" placeholder="Ville ou adresse" value="${esc(s.label)}" aria-label="${first?'Départ':'Étape '+i}"></div><div class="sugg" id="sg-vs_${s.uid}" hidden></div></div>
+    ${!first&&V.stops.length>2?`<button class="vx" data-vdel="${s.uid}" aria-label="Retirer cette étape">×</button>`:''}</div>
+    ${first?'':`<div class="vn"><label class="l">Nuits sur place<input class="inp" type="number" min="0" max="60" inputmode="numeric" data-vn="${s.uid}" value="${s.nights}"></label>
+      <label class="l">Prix de la nuit (€)<input class="inp" type="number" min="0" step="1" inputmode="decimal" data-vp="${s.uid}" value="${s.price}"></label></div>`}
+  </div>`}).join('');
+  V.stops.forEach(s=>{autocomplete('vs_'+s.uid);const inp=$('#vs_'+s.uid);
+    inp.addEventListener('input',()=>{s.label=inp.value;s.c=null;saveV()});
+    $('#sg-vs_'+s.uid).addEventListener('mousedown',()=>setTimeout(()=>{const it=S['vs_'+s.uid];if(it){s.label=it.l;s.city=it.city;s.c=it.c;saveV()}},0));});
+}
+$('#vStops').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.vn){const s=V.stops.find(x=>x.uid===t.dataset.vn);s.nights=Math.max(0,parseInt(t.value)||0);saveV()}
+  if(t.dataset.vp){const s=V.stops.find(x=>x.uid===t.dataset.vp);s.price=Math.max(0,parseFloat(t.value)||0);saveV()}});
+$('#vAddStop').onclick=()=>{V.stops.push({uid:Date.now().toString(36),label:'',nights:1,price:80});saveV();renderStops();$('#vs_'+V.stops[V.stops.length-1].uid).focus()};
+$('#vStops').addEventListener('click',e=>{const b=e.target.closest('[data-vdel]');if(!b)return;V.stops=V.stops.filter(x=>x.uid!==b.dataset.vdel);saveV();renderStops()});
+[['vPax','pax',1],['vRooms','rooms',1],['vMeal','meal',0],['vOther','other',0]].forEach(([id,k,min])=>$('#'+id).addEventListener('input',()=>{V[k]=Math.max(min,parseFloat($('#'+id).value)||0);saveV();if(S.vres)renderVoyage()}));
+$('#vRet').onchange=()=>{V.ret=$('#vRet').checked;saveV();renderStops()};
+$('#vMargin').onclick=e=>{const b=e.target.closest('[data-vm]');if(!b)return;V.margin=+b.dataset.vm;saveV();syncVForm();if(S.vres)renderVoyage()};
+$('#vClear').onclick=()=>{V.stops=[{uid:'a'+Date.now().toString(36),label:'',nights:0,price:0},{uid:'b'+Date.now().toString(36),label:'',nights:1,price:80}];V.other=0;S.vres=null;$('#resV').hidden=true;saveV();renderStops()};
+
+async function calcVoyage(){
+  const veh=vehicleForCalc(),price=parseFloat($('#price').value);
+  if(!veh){toast('Indiquez la consommation du véhicule');return}
+  if(!(price>0)){toast('Indiquez le prix du litre');return}
+  const filled=V.stops.filter(s=>s.label.trim());
+  if(filled.length<2){toast('Indiquez au moins un départ et une étape');return}
+  const btn=$('#go');btn.disabled=true;btn.textContent='Calcul du voyage…';
+  try{
+    const pts=[];
+    for(const s of filled){if(!s.c){const g=await geocode(s.label.trim());s.c=g.c;s.city=g.city;s.label=g.l}pts.push(s)}
+    saveV();
+    const seq=V.ret?[...pts,pts[0]]:pts;
+    let ff=null;try{ff=await sanefFF()}catch(e){}
+    const legs=[];
+    for(let i=0;i<seq.length-1;i++){
+      const a=seq[i],b=seq[i+1];btn.textContent=`Tronçon ${i+1}/${seq.length-1}…`;
+      const r=await route({c:a.c},{c:b.c});
+      let toll=0;const stAx=[];
+      if(r.an){if(ff)toll=priceFF(r.an,ff,false).sum;stAx.push(...r.an.refs.filter(x=>/^A\d+$/.test(x)&&!/^A1[34]$/.test(x)))}
+      legs.push({from:a.city||a.label,to:b.city||b.label,km:r.km,min:r.min,geo:r.geo,est:r.est,toll,stAx});
+    }
+    S.vres={veh,price,fuel:S.fuel,legs,stops:pts};
+    renderVoyage();$('#resV').hidden=false;if(innerWidth<900)$('#resV').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){toast(e.message||'Calcul du voyage impossible')}
+  btn.disabled=false;btn.textContent='Calculer le voyage';
+}
+function computeVoyage(){
+  const r=S.vres;if(!r)return null;
+  const km=r.legs.reduce((a,l)=>a+l.km,0), L=km*r.veh.cons/100, fuel=L*r.price, toll=r.legs.reduce((a,l)=>a+l.toll,0);
+  const nights=r.stops.slice(1).reduce((a,s)=>a+(s.nights||0),0);
+  const hotel=r.stops.slice(1).reduce((a,s)=>a+(s.nights||0)*(s.price||0),0)*V.rooms;
+  const days=Math.max(1,nights+1), meals=V.meal*V.pax*days, other=V.other;
+  const sub=fuel+toll+hotel+meals+other, margin=sub*V.margin/100, total=sub+margin;
+  return{km,L,fuel,toll,nights,hotel,days,meals,other,margin,total,per:total/V.pax,perDay:total/days,stAx:[...new Set(r.legs.flatMap(l=>l.stAx))],est:r.legs.some(l=>l.est)};
+}
+function renderVoyage(){
+  const r=S.vres,c=computeVoyage();if(!c)return;
+  $('#vTotal').textContent=eur(c.total);
+  const names=r.stops.map(s=>s.city||s.label);
+  $('#vRoute').textContent=`${names.join(' → ')}${V.ret?' → '+names[0]:''} · ${c.days} jour${c.days>1?'s':''}, ${c.nights} nuit${c.nights>1?'s':''} · ${V.pax} voyageur${V.pax>1?'s':''}`;
+  $('#vPer').textContent=eur(c.per);$('#vDay').textContent=eur(c.perDay);$('#vKm').textContent=num(c.km,0)+' km';
+  const parts=[['Carburant',c.fuel,'#3b82f6'],['Péages',c.toll,'#f59e0b'],['Hôtel',c.hotel,'#a78bfa'],['Repas',c.meals,'#22c55e'],['Autres',c.other,'#94a3b8'],['Imprévus',c.margin,'#64748b']].filter(p=>p[1]>0.004);
+  const mx=Math.max(...parts.map(p=>p[1]),1);
+  $('#vBars').innerHTML=parts.map(([n,v,col])=>`<div class="vbar"><span>${n}</span><span class="tr"><i style="width:${Math.max(2,v/mx*100)}%;background:${col}"></i></span><b>${eur(v)}</b></div>`).join('');
+  $('#vLegs').innerHTML=`<div><span style="color:#fff;font-weight:600">Détail des tronçons</span><b></b></div>`+r.legs.map(l=>`<div><span>${esc(l.from)} → ${esc(l.to)} · ${num(l.km,0)} km${l.min?` · ${Math.floor(l.min/60)} h ${String(Math.round(l.min%60)).padStart(2,'0')}`:''}</span><b>${eur(l.km*r.veh.cons/100*r.price+l.toll)}</b></div>`).join('')
+    +`<hr><div><span>${r.veh.name} · ${num(r.veh.cons)} L/100 · ${FUELS[r.fuel].n} ${num(r.price,3)} €/L</span><b>${num(c.L,0)} L</b></div>`
+    +(c.hotel?`<div><span>Hôtel : ${c.nights} nuit${c.nights>1?'s':''} × ${V.rooms} chambre${V.rooms>1?'s':''}</span><b>${eur(c.hotel)}</b></div>`:'')
+    +`<div><span>Repas : ${eur(V.meal)} × ${V.pax} pers. × ${c.days} j</span><b>${eur(c.meals)}</b></div>`;
+  $('#vNote').textContent=[c.stAx.length?`Autoroutes empruntées hors A13/A14 : ${c.stAx.sort((x,y)=>parseInt(x.slice(1))-parseInt(y.slice(1))).join(', ')}. Leurs péages éventuels ne sont pas calculés : ajoutez-les dans « Autres frais » (montant sur autoroutes.fr ou l'appli de la société d'autoroute).`:'',c.est?'Un tronçon a été estimé à vol d\'oiseau.':''].filter(Boolean).join(' ');
+  drawVoyageMap();
+}
+function drawVoyageMap(){
+  const el=$('#mapV'),r=S.vres;if(!window.maplibregl||!r){el.hidden=true;return}el.hidden=false;
+  const coords=r.legs.flatMap(l=>l.geo||[]);if(coords.length<2){el.hidden=true;return}
+  if(!S.mapV){try{S.mapV=new maplibregl.Map({container:el,style:'https://tiles.openfreemap.org/styles/liberty',center:coords[0],zoom:6,attributionControl:{compact:true}})}catch(e){el.hidden=true;return}
+    S.mapV.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');S.mapV.addControl(new maplibregl.FullscreenControl(),'top-right');
+    S.mapVReady=new Promise(res=>S.mapV.on('load',res))}
+  S.mapV.resize();
+  S.mapVReady.then(()=>{
+    const data={type:'Feature',geometry:{type:'LineString',coordinates:coords}};
+    if(S.mapV.getSource('v'))S.mapV.getSource('v').setData(data);
+    else{S.mapV.addSource('v',{type:'geojson',data});
+      S.mapV.addLayer({id:'vc',type:'line',source:'v',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#1e3a8a','line-width':8}});
+      S.mapV.addLayer({id:'vl',type:'line',source:'v',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#3b82f6','line-width':4}})}
+    (S.vpins||[]).forEach(m=>m.remove());
+    S.vpins=r.stops.map((s,i)=>{const d=document.createElement('div');d.className='pin';d.style.background=i===0?'#2563eb':'#7c3aed';d.textContent=i===0?'A':String(i);return new maplibregl.Marker({element:d}).setLngLat(s.c).addTo(S.mapV)});
+    S.mapV.fitBounds(coords.reduce((bb,x)=>bb.extend(x),new maplibregl.LngLatBounds(coords[0],coords[0])),{padding:40,duration:500});
+  });
+}
+function recapVoyage(){const r=S.vres,c=computeVoyage();if(!c)return null;const names=r.stops.map(s=>s.city||s.label);
+  return `Voyage ${names.join(' → ')}${V.ret?' → '+names[0]:''} (${c.days} j, ${V.pax} pers.) : total ${eur(c.total)}, soit ${eur(c.per)} par personne. Carburant ${eur(c.fuel)}${c.toll?`, péages ${eur(c.toll)}`:''}${c.hotel?`, hôtel ${eur(c.hotel)}`:''}, repas ${eur(c.meals)}${c.other?`, autres ${eur(c.other)}`:''}${c.margin?`, imprévus ${eur(c.margin)}`:''}. ${num(c.km,0)} km en ${r.veh.name}. Calculé avec GoCheap.`}
+$('#vCopy').onclick=()=>{const t=recapVoyage();if(!t)return;(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Récap du voyage copié')).catch(()=>{prompt?.('Copiez le récap :',t)})};
+$('#vSms').onclick=()=>{const t=recapVoyage();if(!t)return;if(window.GoCheapAndroid?.sms){try{GoCheapAndroid.sms(t);return}catch(e){}}location.href='sms:?&body='+encodeURIComponent(t)};
+$('#vWa').onclick=()=>{const t=recapVoyage();if(!t)return;if(window.GoCheapAndroid?.whatsapp){try{GoCheapAndroid.whatsapp(t);return}catch(e){}}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')||(location.href='https://wa.me/?text='+encodeURIComponent(t))};
+$('#vSave').onclick=()=>{const r=S.vres,c=computeVoyage();if(!c)return;const names=r.stops.map(s=>s.city||s.label);
+  hist.unshift({id:Date.now().toString(36),d:new Date().toISOString(),from:names[0],to:names.slice(1).join(' → ')+(V.ret?' → '+names[0]:''),km:+c.km.toFixed(1),ar:1,veh:r.veh.name,vid:r.veh.id,cons:r.veh.cons,fuel:r.fuel,price:r.price,L:+c.L.toFixed(2),cost:+c.fuel.toFixed(2),toll:+c.toll.toFixed(2),pax:V.pax,voyage:{total:+c.total.toFixed(2),hotel:+c.hotel.toFixed(2),meals:+c.meals.toFixed(2),other:+(c.other+c.margin).toFixed(2),nights:c.nights}});
+  store.set('hist',hist);renderRecent();toast('Voyage enregistré : carburant et péages ajoutés à l\'historique')};
 /* ---------- Version et mise à jour (APK) ---------- */
 const APP_VERSION='__APP_VERSION__';
 const verNum=s=>{const m=String(s).match(/1\.(\d+)/);return m?+m[1]:0};
