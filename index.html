@@ -107,19 +107,90 @@ header{flex-wrap:wrap}.logo i{flex:none}
 .bars div{flex:1;background:var(--acc);border-radius:5px 5px 2px 2px;min-height:3px;position:relative}
 .bars div.off{background:var(--line)}
 .barlab{display:flex;gap:6px;font-size:11px;color:var(--mute)}.barlab span{flex:1;text-align:center}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:2000;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:7000;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
-.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:3000;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:6000;padding:16px}
 .modal .card{max-width:380px;width:100%}
 .warn{font-size:13px;color:#fde68a}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== Ouverture animée (jauge de nuit) ===== */
+.splash{position:fixed;inset:0;z-index:5000;background:#0b1020;color:#e5e9f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .35s ease}
+.splash.out{opacity:0;pointer-events:none}
+@keyframes sp-needle{0%{transform:rotate(-120deg)}70%{transform:rotate(120deg)}82%{transform:rotate(110deg)}100%{transform:rotate(116deg)}}
+@keyframes sp-arc{0%{stroke-dashoffset:420}70%,100%{stroke-dashoffset:0}}
+@keyframes sp-tick{0%,8%{transform:translateY(0)}70%,100%{transform:translateY(-80%)}}
+@keyframes sp-road{from{transform:translateX(0)}to{transform:translateX(-80px)}}
+@keyframes sp-logo{0%,62%{opacity:0;letter-spacing:6px}85%,100%{opacity:1;letter-spacing:-1.5px}}
+@keyframes sp-sub{0%,75%{opacity:0}100%{opacity:1}}
+.splash .needle{transform-origin:150px 150px;animation:sp-needle 1.9s cubic-bezier(.5,0,.2,1) both}
+.splash .arc{stroke-dasharray:420;animation:sp-arc 1.9s cubic-bezier(.5,0,.2,1) both}
+.splash .tick{animation:sp-tick 1.9s cubic-bezier(.5,0,.2,1) both}
+.splash .road{animation:sp-road .6s linear infinite}
+.splash .slogo{animation:sp-logo 2.3s ease-out both}
+.splash .ssub{animation:sp-sub 2.4s ease-out both}
+@media(prefers-reduced-motion:reduce){.splash *{animation-duration:.01s!important;animation-iteration-count:1!important}}
+/* ===== Connexion / profils ===== */
+.auth{position:fixed;inset:0;z-index:4000;background:#f4f6fa;color:#0f172a;overflow-y:auto;color-scheme:light;--card:#fff;--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--acc-soft:#eef3ff;--acc-ink:#1e3a8a}
+.auth .in{max-width:420px;margin:0 auto;padding:28px 20px 30px;display:flex;flex-direction:column;gap:16px;min-height:100%}
+.auth h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.6px}
+.auth p{margin:0;font-size:15px;line-height:1.45;color:#475569}
+.auth .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.4px}
+.auth .brand i{width:40px;height:40px;border-radius:12px;background:#2563eb;display:grid;place-items:center}
+.sso{position:relative;min-height:50px;border-radius:14px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #dbe1ea;background:#fff;color:#0f172a;opacity:.75}
+.sso.dark{background:#0f172a;color:#fff;border-color:#0f172a}
+.sso em{position:absolute;right:10px;font-style:normal;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#fde68a;color:#78350f}
+.or{display:flex;align-items:center;gap:10px;font-size:13px;color:#64748b}.or::before,.or::after{content:"";flex:1;height:1px;background:#dbe1ea}
+.pcard{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.av{flex:none;width:52px;height:52px;border-radius:50%;color:#fff;font-weight:800;font-size:19px;display:grid;place-items:center}
+.av.sm{width:36px;height:36px;font-size:14px}
+.sw{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #cbd5e1;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px #0f172a}
+.auth .inp{background:#fff;color:#0f172a;border-color:#e2e8f0}
+.plist{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:60px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;color:#0f172a;font-weight:600;font-size:16px}
+.prow small{display:block;font-weight:500;font-size:12px;color:#64748b}
+.trust{display:flex;align-items:flex-start;gap:10px;background:#eef3ff;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.4;color:#1e3a8a}
+.pin{letter-spacing:14px;text-align:center;font-size:28px!important;font-weight:800;min-height:56px}
+.auth .in>*{flex:none}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:shake .35s}
+.me{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,.25)}
+header .logo{flex:1}
+
 </style>
 </head>
 <body>
+<div class="splash" id="splash" role="img" aria-label="GoCheap, le bon prix au bon endroit">
+<div style="position:relative;width:300px;height:250px">
+<svg aria-hidden="true" width="300" height="250" viewBox="0 0 300 250">
+<path d="M45 211A120 120 0 1 1 255 211" fill="none" stroke="#1b2540" stroke-width="18" stroke-linecap="round"/>
+<path class="arc" d="M45 211A120 120 0 1 1 255 211" fill="none" stroke="#22c55e" stroke-width="18" stroke-linecap="round"/>
+<text x="38" y="240" fill="#94a3b8" font-size="14" font-weight="700">E</text><text x="252" y="240" fill="#94a3b8" font-size="14" font-weight="700">F</text>
+<g class="needle"><path d="M147 150L150 52l3 98z" fill="#fde68a"/></g>
+<circle cx="150" cy="150" r="12" fill="#fde68a"/><circle cx="150" cy="150" r="5" fill="#0b1020"/>
+</svg>
+<div style="position:absolute;left:0;right:0;top:172px;display:flex;flex-direction:column;align-items:center;gap:2px">
+<div style="height:34px;overflow:hidden"><div class="tick" style="display:flex;flex-direction:column;font-weight:800;font-size:28px;line-height:34px;text-align:center"><span>2,07 €</span><span>2,01 €</span><span>1,96 €</span><span>1,92 €</span><span style="color:#86efac">1,89 €</span></div></div>
+<span style="font-size:12px;color:#94a3b8">le litre, près de chez vous</span>
+</div></div>
+<div style="position:relative;width:300px;height:70px;overflow:hidden">
+<svg aria-hidden="true" width="300" height="70" viewBox="0 0 300 70">
+<path d="M202 40L300 22v40z" fill="#fde68a" opacity=".45"/>
+<g class="road"><rect x="0" y="64" width="40" height="3" rx="1.5" fill="#334155"/><rect x="80" y="64" width="40" height="3" rx="1.5" fill="#334155"/><rect x="160" y="64" width="40" height="3" rx="1.5" fill="#334155"/><rect x="240" y="64" width="40" height="3" rx="1.5" fill="#334155"/><rect x="320" y="64" width="40" height="3" rx="1.5" fill="#334155"/></g>
+<path d="M92 50c0-8 4-13 12-15l16-16c4-4 8-5 13-5h34c6 0 10 2 14 6l14 15c10 1 16 6 16 15v4H92z" fill="#2563eb"/>
+<path d="M124 20h16v14h-28zM144 20h16c4 0 6 1 8 3l10 11h-34z" fill="#93c5fd"/>
+<circle cx="116" cy="56" r="9" fill="#0f172a"/><circle cx="178" cy="56" r="9" fill="#0f172a"/><circle cx="116" cy="56" r="3.5" fill="#94a3b8"/><circle cx="178" cy="56" r="3.5" fill="#94a3b8"/>
+</svg></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<div class="slogo" style="font-size:46px;font-weight:800;line-height:1;color:#fff">Go<span style="color:#22c55e">Cheap</span></div>
+<div class="ssub" style="font-size:16px;color:#a3adc2">Le bon prix, au bon endroit.</div>
+</div></div>
+<div class="auth" id="auth" hidden><div class="in" id="authIn"></div></div>
 <div class="wrap">
 <header>
   <div class="logo"><i><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M3 11h12"/><path d="M15 8h2a2 2 0 0 1 2 2v7a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg></i>GoCheap</div>
+  <button class="me" id="me" aria-label="Mon profil" hidden></button>
   <nav aria-label="Sections">
     <button data-view="trajet" aria-current="page">Trajet</button>
     <button data-view="histo">Historique</button>
@@ -302,7 +373,12 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const num=(n,d=1)=>n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const store={get(k,d){try{const v=localStorage.getItem('pr_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('pr_'+k,JSON.stringify(v))}catch(e){}}};
+/* Données : globales (prix, tarifs) ou propres au profil actif (trajets, garage, préférences) */
+const SCOPED=['hist','garage','fav','qm','tollMode'];
+let PID=null;
+const skey=k=>SCOPED.includes(k)&&PID?'pr_p_'+PID+'_'+k:'pr_'+k;
+const store={get(k,d){try{const v=localStorage.getItem(skey(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(skey(k),JSON.stringify(v))}catch(e){}},
+  raw(k,d){try{const v=localStorage.getItem('pr_'+k);return v?JSON.parse(v):d}catch(e){return d}},rawSet(k,v){try{v==null?localStorage.removeItem('pr_'+k):localStorage.setItem('pr_'+k,JSON.stringify(v))}catch(e){}}};
 
 /* Carburants : champ du flux officiel, CO2 à l'échappement (kg/L, approx. ADEME) */
 const FUELS={gazole:{n:'Gazole',f:'gazole_prix',co2:2.64,def:2.07},e10:{n:'SP95-E10',f:'e10_prix',co2:2.24,def:1.93},sp95:{n:'SP95',f:'sp95_prix',co2:2.28,def:2.01},sp98:{n:'SP98',f:'sp98_prix',co2:2.28,def:2.04},e85:{n:'E85',f:'e85_prix',co2:1.6,def:0.9},gpl:{n:'GPL',f:'gplc_prix',co2:1.66,def:1.1}};
@@ -752,8 +828,115 @@ $('#exp').onclick=exportCsv;$('#imp').onchange=e=>e.target.files[0]&&importCsv(e
 $('#wipe').onclick=async()=>{if(hist.length&&await ask('Effacer tout l\'historique ?','Cette action est définitive sur cet appareil. Pensez à exporter en CSV avant.')){hist=[];store.set('hist',hist);renderHist();renderRecent()}};
 $('#hVeh').onchange=renderHist;$('#hSearch').oninput=renderHist;
 
-autocomplete('from');autocomplete('to');fillVeh();renderRecent();loadNat();
-setQm(store.get('qm','trip'));
+autocomplete('from');autocomplete('to');loadNat();
+
+/* ---------- Profils (données sur le téléphone) ---------- */
+const COLORS=[['Bleu','#2563eb'],['Vert','#15803d'],['Orange','#c2410c'],['Violet','#7c3aed'],['Ardoise','#334155']];
+const ICON_G='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12h8"/></svg>';
+const ICON_A='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 7c1-3 4-3 4-3s0 3-4 3z"/><path d="M12 8c-2-1-6-1-6 4 0 4 3 8 5 8 1 0 1-.5 1-.5s0 .5 1 .5c2 0 5-4 5-8 0-5-4-5-6-4z"/></svg>';
+const ICON_LOCK='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const profiles=()=>store.raw('profiles',[]);
+const initials=s=>{const w=String(s||'').trim().split(/\s+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase()};
+async function pinHash(pid,pin){const txt='gocheap:'+pid+':'+pin;
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){let x=5381;for(const ch of txt)x=((x<<5)+x+ch.charCodeAt(0))>>>0;return 'd'+x.toString(16)}}
+function loadProfileData(){
+  garage=store.get('garage',[]);hist=store.get('hist',[]);favId=store.get('fav','cat-Opel Grandland 1.5 D 130');
+  $('#dTollMode').value=store.get('tollMode','auto');
+  fillVeh();renderRecent();setQm(store.get('qm','trip'));
+  S.last=null;$('#res').hidden=true;
+}
+function enterProfile(p){
+  PID=p.id;store.rawSet('active',p.id);
+  const me=$('#me');me.hidden=false;me.textContent=initials(p.pseudo);me.style.background=p.color;me.setAttribute('aria-label','Profil '+p.pseudo);
+  loadProfileData();$('#auth').hidden=true;show('trajet');setTimeout(()=>toast('Bonjour '+p.pseudo+' !'),$('#splash')?2900:0);
+}
+function authScreen(html){$('#authIn').innerHTML=html;$('#auth').hidden=false;$('#auth').scrollTop=0}
+const brand='<div class="brand"><i>'+'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M3 11h12"/><path d="M15 8h2a2 2 0 0 1 2 2v7a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>'+'</i><span>Go<span style="color:#2563eb">Cheap</span></span></div>';
+function screenCreate(){
+  const ps=profiles();let color=COLORS[ps.length%COLORS.length][1];
+  authScreen(`${brand}
+  <div style="display:flex;flex-direction:column;gap:6px"><h1>${ps.length?'Nouveau profil':'Bienvenue à bord'}</h1><p>Créez votre profil pour retrouver vos trajets, votre garage et vos économies.</p></div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <button class="sso" data-sso="Google">${ICON_G}Continuer avec Google<em>Bientôt</em></button>
+    <button class="sso dark" data-sso="Apple">${ICON_A}Continuer avec Apple<em>Bientôt</em></button>
+  </div>
+  <div class="or">ou sans compte</div>
+  <div class="pcard">
+    <div style="display:flex;align-items:center;gap:12px"><div class="av" id="aPrev" style="background:${color}">?</div>
+      <label class="l" style="flex:1">Votre pseudo<input class="inp" id="aName" maxlength="24" autocomplete="nickname" placeholder="ex. Ikal"></label></div>
+    <div class="between"><span class="hint">Couleur de l'avatar</span><div style="display:flex;gap:6px" id="aCols">${COLORS.map(([n,c])=>`<button class="sw" data-col="${c}" aria-label="${n}" aria-pressed="${c===color}" style="background:${c}"></button>`).join('')}</div></div>
+    <label class="between" style="gap:10px;font-size:14px;cursor:pointer"><span><b style="font-weight:600">Code à 4 chiffres</b><br><span class="hint" style="font-size:12px">Protège vos trajets si le téléphone est partagé</span></span><input type="checkbox" id="aPinOn" style="width:24px;height:24px;flex:none"></label>
+    <input class="inp pin" id="aPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" aria-label="Code à 4 chiffres" hidden>
+  </div>
+  <button class="cta" id="aCreate">Créer mon profil</button>
+  ${ps.length?'<button class="link" id="aBack" style="align-self:center">Retour aux profils</button>':''}
+  <div class="trust">${ICON_LOCK}<span>Vos données restent sur ce téléphone. Aucun mot de passe en ligne, aucune publicité.</span></div>`);
+  const prev=()=>{$('#aPrev').textContent=initials($('#aName').value||'?');$('#aPrev').style.background=color};
+  $('#aName').oninput=prev;
+  $('#aCols').onclick=e=>{const b=e.target.closest('[data-col]');if(!b)return;color=b.dataset.col;$$('#aCols .sw').forEach(x=>x.setAttribute('aria-pressed',x===b));prev()};
+  $('#aPinOn').onchange=()=>{$('#aPin').hidden=!$('#aPinOn').checked;if(!$('#aPin').hidden)$('#aPin').focus()};
+  if($('#aBack'))$('#aBack').onclick=screenPick;
+  $('#aCreate').onclick=async()=>{
+    const name=$('#aName').value.trim();if(!name){toast('Choisissez un pseudo');$('#aName').focus();return}
+    if(profiles().some(p=>p.pseudo.toLowerCase()===name.toLowerCase())){toast('Ce pseudo existe déjà sur ce téléphone');return}
+    const pin=$('#aPinOn').checked?$('#aPin').value:'';if(pin&&!/^\d{4}$/.test(pin)){toast('Le code doit faire 4 chiffres');$('#aPin').focus();return}
+    const p={id:Date.now().toString(36),pseudo:name,color,created:new Date().toISOString()};
+    if(pin)p.pin=await pinHash(p.id,pin);
+    const all=profiles();
+    if(!all.length){ // le premier profil récupère les données déjà présentes sur le téléphone
+      SCOPED.forEach(k=>{try{const v=localStorage.getItem('pr_'+k);if(v!=null)localStorage.setItem('pr_p_'+p.id+'_'+k,v)}catch(e){}})}
+    all.push(p);store.rawSet('profiles',all);enterProfile(p);
+  };
+  setTimeout(()=>$('#aName').focus(),50);
+}
+function screenPick(){
+  const ps=profiles(),cur=store.raw('active',null);
+  authScreen(`${brand}
+  <div style="display:flex;flex-direction:column;gap:6px"><h1>Qui conduit ?</h1><p>Chaque profil a ses trajets, son garage et son véhicule préféré.</p></div>
+  <div class="plist">${ps.map(p=>`<button class="prow" data-pick="${esc(p.id)}"><span class="av sm" style="background:${esc(p.color)}">${esc(initials(p.pseudo))}</span><span style="flex:1">${esc(p.pseudo)}<small>${p.id===cur?'Profil actuel':'Créé le '+new Date(p.created).toLocaleDateString('fr-FR')}${p.pin?' · protégé par code':''}</small></span></button>`).join('')}</div>
+  <button class="chip" id="aNew" style="flex:none;min-height:50px">+ Nouveau profil</button>
+  ${PID?`<button class="link" id="aDel" style="align-self:center;color:var(--bad)">Supprimer le profil actuel</button><button class="link" id="aClose" style="align-self:center">Fermer</button>`:''}
+  <div class="trust">${ICON_LOCK}<span>Les profils et leurs données restent sur ce téléphone.</span></div>`);
+  $('#authIn').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const p=ps.find(x=>x.id===b.dataset.pick);if(p)p.pin?screenPin(p):enterProfile(p)});
+  $('#aNew').onclick=screenCreate;
+  if($('#aClose'))$('#aClose').onclick=()=>{$('#auth').hidden=true};
+  if($('#aDel'))$('#aDel').onclick=async()=>{const p=ps.find(x=>x.id===PID);if(!p)return;
+    if(await ask(`Supprimer le profil « ${p.pseudo} » ?`,'Ses trajets, son garage et ses préférences seront effacés de ce téléphone. Exportez l\'historique en CSV avant si besoin.')){
+      SCOPED.forEach(k=>{try{localStorage.removeItem('pr_p_'+p.id+'_'+k)}catch(e){}});
+      store.rawSet('profiles',profiles().filter(x=>x.id!==p.id));store.rawSet('active',null);PID=null;$('#me').hidden=true;
+      profiles().length?screenPick():screenCreate()}};
+}
+function screenPin(p){
+  authScreen(`${brand}
+  <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:30px;text-align:center">
+    <span class="av" style="background:${esc(p.color)};width:72px;height:72px;font-size:26px">${esc(initials(p.pseudo))}</span>
+    <h1>Bonjour ${esc(p.pseudo)}</h1><p>Saisissez votre code à 4 chiffres.</p>
+    <input class="inp pin" id="aCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" aria-label="Code à 4 chiffres" style="width:200px;flex:none">
+    <div class="hint" id="aErr" style="color:var(--bad);min-height:20px"></div>
+    <button class="link" id="aOther">Changer de profil</button>
+    <button class="link" id="aForgot" style="color:var(--mute)">Code oublié ?</button>
+  </div>`);
+  const f=$('#aCode');setTimeout(()=>f.focus(),50);
+  f.oninput=async()=>{f.value=f.value.replace(/\D/g,'').slice(0,4);if(f.value.length<4)return;
+    if(await pinHash(p.id,f.value)===p.pin){enterProfile(p)}else{$('#aErr').textContent='Code incorrect';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');f.value=''}};
+  $('#aOther').onclick=screenPick;
+  $('#aForgot').onclick=()=>ask('Code oublié','Le code protège l\'accès au profil sur ce téléphone et ne peut pas être récupéré. Vous pouvez créer un nouveau profil ; celui-ci restera verrouillé.').then(()=>{});
+}
+$('#auth').addEventListener('click',e=>{const b=e.target.closest('[data-sso]');if(b)toast(`Connexion ${b.dataset.sso} bientôt disponible : utilisez un pseudo pour l'instant`)});
+$('#me').onclick=screenPick;
+function gate(){
+  const ps=profiles(),act=ps.find(p=>p.id===store.raw('active',null));
+  if(act){act.pin?screenPin(act):enterProfile(act)}else if(ps.length)screenPick();else screenCreate();
+}
+/* ---------- Ouverture ---------- */
+(function(){
+  const sp=$('#splash');let done=false;
+  const end=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>sp.remove(),400)};
+  gate();
+  sp.addEventListener('click',end);
+  setTimeout(end,matchMedia('(prefers-reduced-motion: reduce)').matches?400:2700);
+})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

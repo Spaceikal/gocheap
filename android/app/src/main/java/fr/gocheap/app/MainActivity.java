@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = new WebView(this);
+        web.setBackgroundColor(0xFF0B1020); // même fond que l'animation d'ouverture
         setContentView(web);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
