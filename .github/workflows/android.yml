@@ -21,6 +21,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/www
           cp index.html manifest.webmanifest sw.js *.png android/app/src/main/assets/www/
+          sed -i "s/__APP_VERSION__/1.${{ github.run_number }}/" android/app/src/main/assets/www/index.html
       - name: Clé de signature (secret KEYSTORE_B64)
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}

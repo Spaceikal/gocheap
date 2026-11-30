@@ -157,6 +157,10 @@ header{flex-wrap:wrap}.logo i{flex:none}
 .shake{animation:shake .35s}
 .me{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,.25)}
 header .logo{flex:1}
+.upd{display:flex;align-items:center;gap:10px;background:#15803d;color:#fff;border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:14px}
+.upd b{display:block;font-size:15px}.upd small{display:block;font-size:13px;color:#dcfce7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.updbtn{flex:none;min-height:44px;display:grid;place-items:center;padding:0 14px;border-radius:12px;background:#fff;color:#15803d;font-weight:700;font-size:14px;text-decoration:none}
+.updx{flex:none;width:36px;height:44px;border:0;background:transparent;color:#dcfce7;font-size:22px}
 
 </style>
 </head>
@@ -199,6 +203,11 @@ header .logo{flex:1}
 </header>
 
 <!-- ===== TRAJET ===== -->
+<div class="upd" id="upd" hidden role="status">
+  <div style="flex:1;min-width:0"><b id="updTitle">Nouvelle version disponible</b><small id="updWhat"></small></div>
+  <a class="updbtn" id="updGo" href="https://github.com/Spaceikal/gocheap/releases/download/apk/GoCheap.apk">Mettre à jour</a>
+  <button class="updx" id="updX" aria-label="Masquer jusqu'à la prochaine version">×</button>
+</div>
 <section id="v-trajet" class="grid two">
  <div class="grid">
   <div class="seg" id="qmSeg" role="group" aria-label="Que voulez-vous calculer ?">
@@ -358,7 +367,7 @@ header .logo{flex:1}
     <div id="gList" class="grid" style="gap:8px"></div>
   </div>
   <div class="card">
-    <h2>Données et confidentialité</h2>
+    <div class="between"><h2 style="margin:0">Données et confidentialité</h2><span class="hint" id="verTag"></span></div>
     <p class="hint" style="margin:0">L'historique et le garage restent dans ce navigateur, sur cet appareil. Utilisez l'export CSV pour les sauvegarder ou les passer sur un autre appareil. Prix : flux officiel prix-carburants.gouv.fr. Adresses : Base Adresse Nationale. Itinéraires : OSRM / OpenStreetMap.</p>
   </div>
 </section>
@@ -960,6 +969,24 @@ function gate(){
   const ps=profiles(),act=ps.find(p=>p.id===store.raw('active',null));
   if(act){act.pin?screenPin(act):enterProfile(act)}else if(ps.length)screenPick();else screenCreate();
 }
+
+/* ---------- Version et mise à jour (APK) ---------- */
+const APP_VERSION='__APP_VERSION__';
+const verNum=s=>{const m=String(s).match(/1\.(\d+)/);return m?+m[1]:0};
+$('#verTag').textContent=APP_VERSION.startsWith('__')?'Version web':'Version '+APP_VERSION;
+async function checkUpdate(){
+  if(!window.GoCheapAndroid||APP_VERSION.startsWith('__'))return;
+  try{
+    const r=await (await fetch('https://api.github.com/repos/Spaceikal/gocheap/releases/tags/apk',{headers:{Accept:'application/vnd.github+json'}})).json();
+    const latest=verNum(r.name||'');if(!(latest>verNum(APP_VERSION)))return;
+    if(store.raw('updSkip',0)===latest)return;
+    $('#updTitle').textContent=`Nouvelle version 1.${latest} disponible`;
+    $('#updWhat').textContent=(r.name||'').split('—').slice(1).join('—').trim()||'Améliorations et corrections';
+    $('#upd').hidden=false;
+    $('#updX').onclick=()=>{store.rawSet('updSkip',latest);$('#upd').hidden=true};
+  }catch(e){}
+}
+setTimeout(checkUpdate,3500);
 /* ---------- Ouverture ---------- */
 (function(){
   const sp=$('#splash');let done=false;
