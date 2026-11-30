@@ -157,6 +157,17 @@ header{flex-wrap:wrap}.logo i{flex:none}
 .shake{animation:shake .35s}
 .me{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,.25)}
 header .logo{flex:1}
+.addveh{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.addveh[aria-expanded=true]{transform:rotate(45deg)}
+.gform{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.vrow{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.vrow.on{border:2px solid var(--acc);background:var(--acc-soft)}
+.vcheck{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:transparent;padding:0}
+.vrow.on .vcheck{background:var(--acc);border-color:var(--acc);color:#fff}
+.vrow .vinfo{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;color:inherit}
+.vrow .t{font-weight:600}.vrow .s{font-size:13px;color:var(--mute)}
+.vrow .tag{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--acc);color:#fff;vertical-align:1px}
+.vdel{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mute);display:grid;place-items:center}
 .upd{display:flex;align-items:center;gap:10px;background:#15803d;color:#fff;border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:14px}
 .upd b{display:block;font-size:15px}.upd small{display:block;font-size:13px;color:#dcfce7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .updbtn{flex:none;min-height:44px;display:grid;place-items:center;padding:0 14px;border-radius:12px;background:#fff;color:#15803d;font-weight:700;font-size:14px;text-decoration:none}
@@ -362,8 +373,26 @@ header .logo{flex:1}
 <!-- ===== GARAGE ===== -->
 <section id="v-garage" class="grid" hidden>
   <div class="card">
-    <h2>Mes véhicules</h2>
-    <p class="hint" style="margin:0">Le véhicule marqué ★ est présélectionné à chaque ouverture. Ajoutez-en un via « Saisie libre » sur l'écran Trajet.</p>
+    <div class="between"><h2 style="margin:0">Mes véhicules</h2>
+      <button class="addveh" id="gAdd" aria-label="Ajouter un véhicule" aria-expanded="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <p class="hint" style="margin:0">Cochez le véhicule que vous utilisez : il est sélectionné automatiquement sur l'écran Trajet.</p>
+    <div id="gForm" class="gform" hidden>
+      <div class="seg" id="gMode" role="group" aria-label="Mode d'ajout">
+        <button data-gm="cat" aria-pressed="true">Catalogue</button>
+        <button data-gm="free" aria-pressed="false">Saisie libre</button>
+      </div>
+      <label class="l" id="gCatBox">Modèle<select class="inp" id="gCat"></select></label>
+      <div id="gFreeBox" class="grid" style="gap:8px" hidden>
+        <label class="l">Nom du véhicule<input class="inp" id="gName" maxlength="40" placeholder="ex. Clio de Sarah"></label>
+        <div class="f3">
+          <label class="l">Carburant<select class="inp" id="gFuel"><option value="diesel">Diesel</option><option value="essence">Essence</option><option value="gpl">GPL</option></select></label>
+          <label class="l">L/100 km<input class="inp" id="gCons" type="number" step="0.1" min="1" inputmode="decimal" placeholder="5,6"></label>
+          <label class="l">Réservoir (L)<input class="inp" id="gTank" type="number" step="1" min="10" inputmode="numeric" placeholder="50"></label>
+        </div>
+      </div>
+      <label class="l" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px"><input type="checkbox" id="gSel" checked style="width:22px;height:22px">Utiliser ce véhicule maintenant</label>
+      <div class="row"><button class="cta" id="gSave" style="flex:1;min-height:50px">Ajouter au garage</button><button class="chip" id="gCancel" style="flex:none;min-height:50px;padding:0 16px">Annuler</button></div>
+    </div>
     <div id="gList" class="grid" style="gap:8px"></div>
   </div>
   <div class="card">
@@ -784,9 +813,29 @@ async function del(id){if(await ask('Supprimer ce trajet ?','Il sera retiré de 
 
 /* ---------- Garage ---------- */
 function renderGarage(){
-  const list=allVeh().filter(v=>!v.cat||v.id===favId);
-  $('#gList').innerHTML=list.map(v=>`<div class="trip"><div><div class="t">${v.id===favId?'★ ':''}${esc(v.name)}</div><div class="s">${v.fam} · ${num(v.cons)} L/100 · ${v.tank||'—'} L${v.cat?' · catalogue':''}</div></div><div class="act" style="display:flex;gap:4px">${v.id!==favId?`<button class="chip" style="min-height:40px;padding:0 10px" data-fav="${esc(v.id)}">Par défaut</button>`:''}${v.cat?'':`<button class="chip" style="min-height:40px;padding:0 10px" data-gdel="${esc(v.id)}">Retirer</button>`}</div></div>`).join('')||'<div class="empty">Aucun véhicule personnel.</div>';
+  const sel=favId;
+  const list=[...garage];
+  const cur=CATALOG.find(v=>v.id===sel); if(cur&&!garage.some(g=>g.id===cur.id))list.unshift(cur); // véhicule du catalogue sélectionné sans être au garage
+  const CHK='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  const DEL='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+  const fam={diesel:'Diesel',essence:'Essence',gpl:'GPL'};
+  $('#gList').innerHTML=list.length?list.map(v=>{const on=v.id===sel;return `<div class="vrow${on?' on':''}">
+    <button class="vcheck" data-vsel="${esc(v.id)}" role="radio" aria-checked="${on}" aria-label="Sélectionner ${esc(v.name)}">${CHK}</button>
+    <button class="vinfo" data-vsel="${esc(v.id)}"><div class="t">${esc(v.name)}${on?'<span class="tag">Sélectionné</span>':''}</div><div class="s">${fam[v.fam]||v.fam} · ${num(v.cons)} L/100 km · ${v.tank||'—'} L${v.cat&&!garage.some(g=>g.id===v.id)?' · catalogue':''}</div></button>
+    ${garage.some(g=>g.id===v.id)?`<button class="vdel" data-gdel="${esc(v.id)}" aria-label="Retirer ${esc(v.name)} du garage">${DEL}</button>`:''}
+  </div>`}).join(''):'<div class="empty">Votre garage est vide : touchez + pour ajouter un véhicule.</div>';
+  $('#gList').setAttribute('role','radiogroup');$('#gList').setAttribute('aria-label','Véhicule utilisé');
 }
+function selectVehicle(id,silent){
+  favId=id;store.set('fav',favId);fillVeh();renderGarage();
+  const v=allVeh().find(x=>x.id===id);if(v&&!silent)toast(`Véhicule sélectionné : ${v.name}`);
+}
+function openGForm(open){
+  $('#gForm').hidden=!open;$('#gAdd').setAttribute('aria-expanded',open);
+  if(open){$('#gCat').innerHTML=CATALOG.map(v=>`<option value="${esc(v.id)}">${esc(v.name)} — ${num(v.cons)} L/100</option>`).join('');
+    ['gName','gCons','gTank'].forEach(id=>$('#'+id).value='');$('#gSel').checked=true;setGMode('cat')}
+}
+function setGMode(m){$$('#gMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gm===m));$('#gCatBox').hidden=m!=='cat';$('#gFreeBox').hidden=m!=='free';if(m==='free')$('#gName').focus()}
 
 /* ---------- Navigation & évènements ---------- */
 function show(v){['trajet','histo','garage'].forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));if(v==='histo')renderHist();if(v==='garage')renderGarage();scrollTo(0,0)}
@@ -798,8 +847,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.usest){useStation(b.dataset.usest)}
   if(b.dataset.qm)setQm(b.dataset.qm);
   if(b.dataset.amt){const v=vehicleForCalc(),pr=parseFloat($('#price').value);if(b.dataset.amt==='plein'){if(v?.tank&&pr>0){S.bPlein=+(v.tank*pr).toFixed(2);$('#bAmount').value=S.bPlein}else toast('Réservoir inconnu : saisissez-le en saisie libre')}else $('#bAmount').value=b.dataset.amt;renderBudget()}
-  if(b.dataset.fav){favId=b.dataset.fav;store.set('fav',favId);fillVeh();renderGarage()}
-  if(b.dataset.gdel){garage=garage.filter(v=>v.id!==b.dataset.gdel);store.set('garage',garage);fillVeh();renderGarage()}
+  if(b.dataset.vsel)selectVehicle(b.dataset.vsel);
+  if(b.dataset.gm)setGMode(b.dataset.gm);
+  if(b.dataset.gdel){const id=b.dataset.gdel,v=garage.find(x=>x.id===id);
+    ask(`Retirer « ${v?v.name:'ce véhicule'} » du garage ?`,'Vos trajets déjà enregistrés sont conservés.').then(ok=>{if(!ok)return;
+      garage=garage.filter(x=>x.id!==id);store.set('garage',garage);
+      if(favId===id)favId=garage[0]?.id||'cat-Opel Grandland 1.5 D 130';
+      selectVehicle(favId,true)})}
   if(b.dataset.f){S.fuel=b.dataset.f;renderFuels();if($('#psrc').value==='man')$('#psrc').value='nat';updatePrice();loadLocal()}
   if(b.dataset.m){S.mode=b.dataset.m;$$('.seg2 button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}
   if(b.closest('#ar'))setAr(+b.dataset.v);
@@ -965,6 +1019,21 @@ function screenPin(p){
 }
 $('#auth').addEventListener('click',e=>{const b=e.target.closest('[data-sso]');if(b)toast(`Connexion ${b.dataset.sso} bientôt disponible : utilisez un pseudo pour l'instant`)});
 $('#me').onclick=screenPick;
+$('#gAdd').onclick=()=>openGForm($('#gForm').hidden);
+$('#gCancel').onclick=()=>openGForm(false);
+$('#gSave').onclick=()=>{
+  const free=!$('#gFreeBox').hidden;let v;
+  if(free){const c=parseFloat($('#gCons').value);const n=$('#gName').value.trim();
+    if(!n){toast('Donnez un nom au véhicule');$('#gName').focus();return}
+    if(!(c>0)){toast('Indiquez la consommation (L/100 km)');$('#gCons').focus();return}
+    v={name:n,fam:$('#gFuel').value,cons:c,tank:parseFloat($('#gTank').value)||null}}
+  else{const m=CATALOG.find(x=>x.id===$('#gCat').value);if(!m)return;
+    v={name:m.name,fam:m.fam,cons:m.cons,tank:m.tank}}
+  const curCat=CATALOG.find(x=>x.id===favId); // le véhicule du catalogue utilisé jusqu'ici rejoint le garage
+  if(curCat&&!garage.some(g=>g.id===curCat.id)){const {cat,...c}=curCat;garage.unshift(c)}
+  v.id='my-'+Date.now().toString(36);garage.push(v);store.set('garage',garage);openGForm(false);
+  if($('#gSel').checked)selectVehicle(v.id);else{fillVeh();renderGarage();toast(`${v.name} ajouté au garage`)}
+};
 function gate(){
   const ps=profiles(),act=ps.find(p=>p.id===store.raw('active',null));
   if(act){act.pin?screenPin(act):enterProfile(act)}else if(ps.length)screenPick();else screenCreate();
