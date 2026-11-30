@@ -157,6 +157,19 @@ header{flex-wrap:wrap}.logo i{flex:none}
 .shake{animation:shake .35s}
 .me{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,.25)}
 header .logo{flex:1}
+.ntrow{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px dashed var(--line);border-radius:12px;cursor:pointer;color:var(--ink)}
+.ntrow b{display:block;font-size:14px;font-weight:600}.ntrow small{display:block;font-size:12px;color:var(--mute)}
+.tgl{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;border-radius:999px;background:#cbd5e1;position:relative;cursor:pointer;transition:background .2s}
+.tgl::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tgl:checked{background:#16a34a}.tgl:checked::after{left:23px}
+.res .seg2 button{padding:0 10px;white-space:nowrap;font-size:13px}
+#res>.between{flex-wrap:wrap;row-gap:6px}
+.cmpt{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);border:1px solid #334155;border-radius:14px;overflow:hidden;font-size:14px}
+.cmpt>div{padding:9px 10px;border-top:1px solid #334155;text-align:right;white-space:nowrap}
+.cmpt>div:nth-child(3n+1){text-align:left;color:#cbd5e1;white-space:normal}
+.cmpt>.h{border-top:0;font-weight:700;color:#fff;background:#1e293b}
+.cmpt>.win{color:#86efac;font-weight:700}
+.cmpt>.cur{box-shadow:inset 0 -3px 0 #3b82f6}
 .vstops{display:flex;flex-direction:column;gap:0}
 .vstop{position:relative;display:flex;flex-direction:column;gap:8px;padding:10px 0 12px 28px}
 .vstop::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--line)}
@@ -251,6 +264,7 @@ header .logo{flex:1}
     <div id="vStops" class="vstops"></div>
     <button class="chip" id="vAddStop" style="flex:none;min-height:46px">+ Ajouter une étape</button>
     <label class="l" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px"><input type="checkbox" id="vRet" checked style="width:22px;height:22px">Retour au point de départ</label>
+    <label class="ntrow" for="vFree"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 9 4M20 20 15 4M12 6v2M12 11v2M12 16v2"/></svg><span style="flex:1"><b>Éviter les péages</b><small>Tout le voyage par les nationales</small></span><input type="checkbox" id="vFree" class="tgl"></label>
     <div class="f2">
       <label class="l">Repas (€/jour/pers.)<input class="inp" id="vMeal" type="number" min="0" step="1" inputmode="decimal" value="25"></label>
       <label class="l">Autres frais (€)<input class="inp" id="vOther" type="number" min="0" step="1" inputmode="decimal" value="0" placeholder="parking, visites…"></label>
@@ -278,6 +292,7 @@ header .logo{flex:1}
     <div class="field"><span class="dot"></span><div style="flex:1"><small>DÉPART</small><input id="from" autocomplete="off" placeholder="Ville ou adresse" aria-label="Départ"></div>
       <button class="ico" id="locate" aria-label="Utiliser ma position" style="border:0;width:40px;height:40px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
       <div class="sugg" id="sg-from" hidden></div></div>
+    <label class="ntrow" for="noToll"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 9 4M20 20 15 4M12 6v2M12 11v2M12 16v2"/></svg><span style="flex:1"><b>Éviter les péages</b><small>Nationales et départementales, sans autoroute payante</small></span><input type="checkbox" id="noToll" class="tgl"></label>
     <div class="field"><span class="sq"></span><div style="flex:1"><small>ARRIVÉE</small><input id="to" autocomplete="off" placeholder="Ville ou adresse" aria-label="Arrivée"></div>
       <button class="ico" id="swap" aria-label="Inverser départ et arrivée" style="border:0;width:40px;height:40px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4"/></svg></button>
       <div class="sugg" id="sg-to" hidden></div></div>
@@ -359,6 +374,7 @@ header .logo{flex:1}
       <div class="seg2" role="group" aria-label="Niveau de détail">
         <button aria-pressed="true" data-m="simple">Simple</button>
         <button aria-pressed="false" data-m="detail">Détails</button>
+        <button aria-pressed="false" data-m="cmp" id="cmpTab">Sans péages</button>
       </div>
       <span class="hint" style="color:#94a3b8" id="rTime"></span>
     </div>
@@ -386,7 +402,15 @@ header .logo{flex:1}
         </div>
       </div>
       <div class="lines" id="dLines"></div>
+    </div>
+    <div id="cmp" hidden class="grid" style="gap:12px">
+      <div class="cmpt" id="cmpTable"></div>
+      <div class="hint" style="color:#e2e8f0;font-size:14px;line-height:1.45" id="cmpSay"></div>
+      <button class="ghost" id="cmpUse" style="min-height:50px"></button>
+    </div>
+    <div id="mapWrap" hidden class="grid" style="gap:12px">
       <div id="map"></div>
+      <div class="legend" id="mapLegend" hidden><span><i style="background:#3b82f6"></i>itinéraire retenu</span><span><i style="background:#22c55e"></i>alternative</span></div>
       <div class="grid" style="gap:8px" id="stBox" hidden>
         <div class="between"><b style="font-size:15px" id="stTitle">Stations les moins chères sur le trajet</b></div>
         <div class="legend"><span><i style="background:#16a34a"></i>parmi les moins chères</span><span><i style="background:#d97706"></i>dans la moyenne</span><span><i style="background:#dc2626"></i>plus chères</span></div>
@@ -585,11 +609,19 @@ function autocomplete(id){
 async function geocode(q){const j=await (await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q)}&limit=1`)).json();const f=j.features[0];if(!f)throw new Error('Adresse introuvable : '+q);return{l:f.properties.label,city:f.properties.city||f.properties.label,c:f.geometry.coordinates}}
 
 /* ---------- Itinéraire (OSRM) ---------- */
-async function route(a,b){
-  try{const j=await (await fetch(`https://router.project-osrm.org/route/v1/driving/${a.c.join(',')};${b.c.join(',')}?overview=full&geometries=geojson&steps=true`)).json();
-    const r=j.routes[0];return{km:r.distance/1000,min:r.duration/60,geo:r.geometry.coordinates,est:false,an:analyseTolls(r,a,b)}}
+function decode6(s){let i=0,la=0,lo=0;const o=[];while(i<s.length){for(const k of [0,1]){let b,sh=0,r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);const d=(r&1)?~(r>>1):(r>>1);if(k)lo+=d;else la+=d}o.push([lo/1e6,la/1e6])}return o}
+async function route(a,b,free){
+  try{
+    if(free){ // Valhalla (FOSSGIS) : itinéraire en excluant les routes à péage
+      const q={locations:[{lon:a.c[0],lat:a.c[1]},{lon:b.c[0],lat:b.c[1]}],costing:'auto',costing_options:{auto:{exclude_tolls:true}},units:'kilometers'};
+      const j=await (await fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q)))).json();
+      if(!j.trip)throw new Error(j.error||'Valhalla');
+      return{km:j.trip.summary.length,min:j.trip.summary.time/60,geo:decode6(j.trip.legs[0].shape),est:false,an:null,free:true,hasToll:!!j.trip.summary.has_toll};
+    }
+    const j=await (await fetch(`https://router.project-osrm.org/route/v1/driving/${a.c.join(',')};${b.c.join(',')}?overview=full&geometries=geojson&steps=true`)).json();
+    const r=j.routes[0];return{km:r.distance/1000,min:r.duration/60,geo:r.geometry.coordinates,est:false,an:analyseTolls(r,a,b),free:false}}
   catch(e){const R=6371,t=x=>x*Math.PI/180,[lo1,la1]=a.c,[lo2,la2]=b.c,d=2*R*Math.asin(Math.sqrt(Math.sin(t(la2-la1)/2)**2+Math.cos(t(la1))*Math.cos(t(la2))*Math.sin(t(lo2-lo1)/2)**2));
-    return{km:d*1.3,min:null,geo:null,est:true}}
+    return{km:d*1.3,min:null,geo:null,est:true,free:!!free}}
 }
 
 /* ---------- Péages Sanef ----------
@@ -631,6 +663,7 @@ function priceFF(an,ff,back){
 }
 async function tollAuto(){
   const an=S.last?.an;S.tA={go:0,back:0,lines:[],note:'',st:S.tA?.st||{}};
+  if(S.last?.free){S.tA.note=S.last.hasToll?'Un péage reste inévitable sur ce trajet (pont, tunnel…) : indiquez-le dans « Autres péages ».':'Itinéraire sans péages : aucun péage à payer.';renderToll();render();return}
   if(!an){S.tA.note=S.last?.est?'Itinéraire indisponible : passez en saisie manuelle.':'Distance saisie à la main : péage automatique impossible, utilisez la saisie manuelle.';return renderToll()}
   if(an.ev.length){$('#tollLines').innerHTML='<div><span>Chargement des tarifs Sanef…</span><b></b></div>';
     try{const ff=await sanefFF(),g=priceFF(an,ff,false),b=priceFF(an,ff,true);S.tA.go=g.sum;S.tA.back=b.sum;S.tA.lines=g.out;
@@ -677,9 +710,9 @@ async function go(){
     let r={km:manKm,min:null,geo:null,est:false};
     if(!S.from&&$('#from').value.trim()) S.from=await geocode($('#from').value.trim());
     if(!S.to&&$('#to').value.trim()) S.to=await geocode($('#to').value.trim());
-    if(!(manKm>0)){ if(!S.from||!S.to) throw new Error('Indiquez un départ et une arrivée, ou une distance'); r=await route(S.from,S.to) }
-    S.last={from:S.from?.city||$('#from').value||'Départ',to:S.to?.city||$('#to').value||'Arrivée',fromC:S.from?.c,toC:S.to?.c,km:r.km,min:r.min,geo:r.geo,est:r.est,an:r.an,ar:S.ar,veh,fuel:S.fuel,price,psrc:$('#psrc').value};
-    S.tA=null; S.stations=null; $('#res').hidden=false; render(); tollAuto(); loadRouteStations(); if(innerWidth<900)$('#res').scrollIntoView({behavior:'smooth',block:'start'});
+    if(!(manKm>0)){ if(!S.from||!S.to) throw new Error('Indiquez un départ et une arrivée, ou une distance'); r=await route(S.from,S.to,$('#noToll').checked) }
+    S.last={from:S.from?.city||$('#from').value||'Départ',to:S.to?.city||$('#to').value||'Arrivée',fromC:S.from?.c,toC:S.to?.c,km:r.km,min:r.min,geo:r.geo,est:r.est,an:r.an,free:!!r.free,hasToll:!!r.hasToll,ar:S.ar,veh,fuel:S.fuel,price,psrc:$('#psrc').value};
+    S.tA=null; S.stations=null; S.alt=null; $('#res').hidden=false; render(); tollAuto(); loadRouteStations(); if(innerWidth<900)$('#res').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){toast(e.message||'Calcul impossible')}
   btn.disabled=false;btn.textContent='Calculer le coût';
 }
@@ -721,7 +754,7 @@ function render(){
   $('#rLabel').textContent=S.mode==='detail'&&c.tollTot>0?'Coût total (carburant + péages)':'Coût carburant estimé';
   $('#rToll').hidden=!(S.mode!=='detail'&&c.tollTot>0);$('#rToll').textContent=`+ ${eur(c.tollTot)} de péage${c.ar===2?'s (aller-retour)':''} · total ${eur(c.total)}`;
   const tm=$('#dTollMode').value;$('#tollMan').hidden=tm!=='man';$('#tollAuto').hidden=tm!=='auto';$('#tollBox').hidden=tm==='none';
-  $('#rRoute').textContent=`${c.from} → ${c.to}${c.ar===2?' · aller-retour':''} · ${c.veh.name}`;
+  $('#rRoute').textContent=`${c.from} → ${c.to}${c.ar===2?' · aller-retour':''}${c.free?' · sans péages':''} · ${c.veh.name}`;
   $('#rKm').textContent=`${num(c.km,0)} km`;$('#rL').textContent=`${num(c.L)} L`;$('#rEkm').textContent=num(c.perKm,3)+' €';
   $('#rTime').textContent=c.min?`${Math.floor(c.min/60)} h ${String(Math.round(c.min%60)).padStart(2,'0')} par trajet`:'';
   $('#rWarn').hidden=!c.est;$('#rWarn').textContent='Itinéraire indisponible : distance estimée à vol d\'oiseau × 1,3. Saisissez la distance pour plus de précision.';
@@ -733,8 +766,49 @@ function render(){
   L.push(['Coût aux 100 km',eur(c.cons*c.price)],['CO₂ émis (approx.)',`${num(c.co2,0)} kg`]);
   if(c.ar===1)L.push(['Si aller-retour',eur(c.fc*2+c.tp.go+c.tp.back)]);
   $('#dLines').innerHTML=L.map(([a,b])=>a==='hr'?'<hr>':`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
-  renderBest(c); $('#detail').hidden=S.mode!=='detail'; if(S.mode==='detail'){drawMap();renderStations(c)}
+  renderBest(c); $('#detail').hidden=S.mode!=='detail'; $('#cmp').hidden=S.mode!=='cmp'; $('#mapWrap').hidden=S.mode==='simple'; $('#mapLegend').hidden=S.mode!=='cmp'||!S.alt;
+  $('#cmpTab').textContent=c.free?'Avec autoroute':'Sans péages';
+  if(S.mode==='cmp')renderCmp(c);
+  if(S.mode!=='simple'){drawMap();renderStations(c)}
 }
+/* ---------- Comparaison autoroute / sans péages ---------- */
+const hm=m=>m==null?'—':m<59.5?`${Math.round(m)} min`:`${Math.floor(Math.round(m)/60)} h ${String(Math.round(m)%60).padStart(2,'0')}`;
+async function loadAlt(){
+  const last=S.last;if(S.altLoading||!last?.fromC||!last?.toC)return;S.altLoading=true;
+  try{
+    const r=await route({c:last.fromC},{c:last.toC},!last.free);
+    let toll={go:0,back:0};
+    if(!r.free&&r.an){try{const ff=await sanefFF();toll={go:priceFF(r.an,ff,false).sum,back:priceFF(r.an,ff,true).sum}}catch(e){}}
+    if(S.last===last)S.alt={...r,toll};
+  }catch(e){}
+  S.altLoading=false;render();
+}
+function renderCmp(c){
+  if(!S.last.fromC){$('#cmpTable').innerHTML='';$('#cmpSay').textContent='Comparaison impossible avec une distance saisie à la main : indiquez un départ et une arrivée.';$('#cmpUse').hidden=true;return}
+  if(!S.alt){$('#cmpTable').innerHTML='';$('#cmpSay').textContent=`Calcul de l'itinéraire ${c.free?'par autoroute':'sans péages'}…`;$('#cmpUse').hidden=true;loadAlt();return}
+  const cur={km:S.last.km,min:S.last.min,free:c.free,toll:c.tp,est:S.last.est},alt={km:S.alt.km,min:S.alt.min,free:S.alt.free,toll:S.alt.free?{go:0,back:0}:S.alt.toll,est:S.alt.est};
+  const cost=x=>{const fuel=x.km*c.ar*c.cons/100*c.price,toll=x.toll.go+(c.ar===2?x.toll.back:0);return{fuel,toll,total:fuel+toll}};
+  const fast=cur.free?alt:cur,free=cur.free?cur:alt,F=cost(fast),N=cost(free);
+  const rows=[['Distance',fast.km*c.ar,free.km*c.ar,v=>num(v,0)+' km'],['Durée',(fast.min||0)*c.ar,(free.min||0)*c.ar,v=>hm(v)],['Carburant',F.fuel,N.fuel,eur],['Péages',F.toll,N.toll,eur],['Total',F.total,N.total,eur]];
+  $('#cmpTable').innerHTML=`<div class="h">${c.ar===2?'Aller-retour':'Trajet'}</div><div class="h${cur.free?'':' cur'}">Autoroute</div><div class="h${cur.free?' cur':''}">Sans péages</div>`+
+    rows.map(([n,a,b,f])=>`<div>${n}</div><div class="${a<b-0.004?'win':''}">${f(a)}</div><div class="${b<a-0.004?'win':''}">${f(b)}</div>`).join('');
+  const dE=F.total-N.total,dT=((free.min||0)-(fast.min||0))*c.ar;
+  $('#cmpSay').textContent=dE>0.05?`Par les nationales, vous économisez ${eur(dE)}${c.pax>1?` (${eur(dE/c.pax)} par personne)`:''}${dT>1?`, mais le trajet dure ${hm(dT)} de plus`:''}.`:
+    dE<-0.05?`L'itinéraire sans péages coûte ${eur(-dE)} de plus (il est plus long) : l'autoroute est plus avantageuse ici.`:'Les deux itinéraires coûtent à peu près la même chose.';
+  if(S.alt.hasToll||cur.free&&S.last.hasToll)$('#cmpSay').textContent+=' Un péage reste inévitable sans autoroute (pont, tunnel…).';
+  $('#cmpUse').hidden=false;$('#cmpUse').textContent=`Utiliser l'itinéraire ${alt.free?'sans péages':'par autoroute'}`;
+}
+$('#cmpUse').onclick=()=>{
+  const L=S.last,A=S.alt;if(!A)return;
+  const old={km:L.km,min:L.min,geo:L.geo,est:L.est,an:L.an,free:L.free,hasToll:L.hasToll,toll:L.free?{go:0,back:0}:{go:S.tA?.go||0,back:S.tA?.back||0}};
+  Object.assign(L,{km:A.km,min:A.min,geo:A.geo,est:A.est,an:A.an,free:A.free,hasToll:!!A.hasToll});
+  S.alt=old;$('#noToll').checked=L.free;store.rawSet('noToll',L.free);
+  S.tA=null;S.stations=null;S.fitKey=null;tollAuto();loadRouteStations();render();
+  toast(L.free?'Itinéraire sans péages retenu':'Itinéraire par autoroute retenu');
+};
+$('#noToll').checked=!!store.raw('noToll',false);
+$('#noToll').onchange=()=>store.rawSet('noToll',$('#noToll').checked);
+
 /* ---------- Carte (MapLibre + OpenFreeMap) ---------- */
 function drawMap(){
   const el=$('#map'); if(!window.maplibregl||!S.last?.fromC||!S.last?.toC){el.hidden=true;return} el.hidden=false;
@@ -756,8 +830,14 @@ function drawMap(){
     (S.pins||[]).forEach(m=>m.remove());
     const pin=(t,bg)=>{const d=document.createElement('div');d.className='pin';d.style.background=bg;d.textContent=t;return d};
     S.pins=[new maplibregl.Marker({element:pin('A','#2563eb')}).setLngLat(coords[0]).addTo(S.map),new maplibregl.Marker({element:pin('B','#0f172a')}).setLngLat(coords[coords.length-1]).addTo(S.map)];
-    const b=coords.reduce((bb,c)=>bb.extend(c),new maplibregl.LngLatBounds(coords[0],coords[0]));
-    if(S.fitKey!==S.last){S.fitKey=S.last;S.map.fitBounds(b,{padding:40,duration:600})}
+    const altOn=S.mode==='cmp'&&S.alt?.geo;
+    const alt={type:'FeatureCollection',features:altOn?[{type:'Feature',geometry:{type:'LineString',coordinates:S.alt.geo}}]:[]};
+    if(S.map.getSource('alt'))S.map.getSource('alt').setData(alt);
+    else{S.map.addSource('alt',{type:'geojson',data:alt});S.map.addLayer({id:'alt',type:'line',source:'alt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#22c55e','line-width':5,'line-dasharray':[1.4,1.4]}},'route-casing')}
+    const all=altOn?coords.concat(S.alt.geo):coords;
+    const b=all.reduce((bb,c)=>bb.extend(c),new maplibregl.LngLatBounds(all[0],all[0]));
+    const key=S.last+(altOn?'+alt':'');
+    if(S.fitKey!==key){S.fitKey=key;S.map.fitBounds(b,{padding:40,duration:600})}
     drawStationPins();
   });
 }
@@ -928,7 +1008,7 @@ $('#v-trajet').addEventListener('input',()=>renderBudget());$('#v-trajet').addEv
 $('#dTollMode').value=store.get('tollMode','auto');$('#dTollMode').addEventListener('change',()=>{store.set('tollMode',$('#dTollMode').value);render()});
 $('#save').onclick=saveTrip;
 function recap(){if(!S.last)return null;const c=compute(S.last);
-  return `${c.from} → ${c.to}${c.ar===2?' (aller-retour)':''} : ${num(c.km,0)} km, ${num(c.L)} L de ${FUELS[c.fuel].n} à ${num(c.price,3)} €/L${c.tollTot>0?` + ${eur(c.tollTot)} de péage`:''} = ${eur(c.total)}${c.pax>1?` (${eur(c.perPax)} par personne)`:''} — ${c.veh.name}. Calculé avec GoCheap.`}
+  return `${c.from} → ${c.to}${c.ar===2?' (aller-retour)':''}${c.free?' par les nationales, sans péages':''} : ${num(c.km,0)} km, ${num(c.L)} L de ${FUELS[c.fuel].n} à ${num(c.price,3)} €/L${c.tollTot>0?` + ${eur(c.tollTot)} de péage`:''} = ${eur(c.total)}${c.pax>1?` (${eur(c.perPax)} par personne)`:''} — ${c.veh.name}. Calculé avec GoCheap.`}
 $('#copy').onclick=()=>{const t=recap();if(!t)return;
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Résumé copié')).catch(()=>{prompt?.('Copiez le résumé :',t)})};
 $('#sms').onclick=()=>{const t=recap();if(!t)return;
@@ -1099,7 +1179,7 @@ function gate(){
 const V=Object.assign({pax:2,rooms:1,meal:25,other:0,margin:10,ret:true,stops:[]},store.raw('voyage',{}));
 if(!V.stops.length)V.stops=[{uid:'a',label:'',nights:0,price:0},{uid:'b',label:'',nights:1,price:80}];
 const saveV=()=>store.rawSet('voyage',V);
-function syncVForm(){$('#vPax').value=V.pax;$('#vRooms').value=V.rooms;$('#vMeal').value=V.meal;$('#vOther').value=V.other;$('#vRet').checked=V.ret;
+function syncVForm(){$('#vFree').checked=!!V.free;$('#vPax').value=V.pax;$('#vRooms').value=V.rooms;$('#vMeal').value=V.meal;$('#vOther').value=V.other;$('#vRet').checked=V.ret;
   $$('#vMargin button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vm===V.margin))}
 function renderStops(){
   syncVForm();
@@ -1121,6 +1201,7 @@ $('#vAddStop').onclick=()=>{V.stops.push({uid:Date.now().toString(36),label:'',n
 $('#vStops').addEventListener('click',e=>{const b=e.target.closest('[data-vdel]');if(!b)return;V.stops=V.stops.filter(x=>x.uid!==b.dataset.vdel);saveV();renderStops()});
 [['vPax','pax',1],['vRooms','rooms',1],['vMeal','meal',0],['vOther','other',0]].forEach(([id,k,min])=>$('#'+id).addEventListener('input',()=>{V[k]=Math.max(min,parseFloat($('#'+id).value)||0);saveV();if(S.vres)renderVoyage()}));
 $('#vRet').onchange=()=>{V.ret=$('#vRet').checked;saveV();renderStops()};
+$('#vFree').onchange=()=>{V.free=$('#vFree').checked;saveV()};
 $('#vMargin').onclick=e=>{const b=e.target.closest('[data-vm]');if(!b)return;V.margin=+b.dataset.vm;saveV();syncVForm();if(S.vres)renderVoyage()};
 $('#vClear').onclick=()=>{V.stops=[{uid:'a'+Date.now().toString(36),label:'',nights:0,price:0},{uid:'b'+Date.now().toString(36),label:'',nights:1,price:80}];V.other=0;S.vres=null;$('#resV').hidden=true;saveV();renderStops()};
 
@@ -1140,12 +1221,12 @@ async function calcVoyage(){
     const legs=[];
     for(let i=0;i<seq.length-1;i++){
       const a=seq[i],b=seq[i+1];btn.textContent=`Tronçon ${i+1}/${seq.length-1}…`;
-      const r=await route({c:a.c},{c:b.c});
+      const r=await route({c:a.c},{c:b.c},V.free);
       let toll=0;const stAx=[];
       if(r.an){if(ff)toll=priceFF(r.an,ff,false).sum;stAx.push(...r.an.refs.filter(x=>/^A\d+$/.test(x)&&!/^A1[34]$/.test(x)))}
       legs.push({from:a.city||a.label,to:b.city||b.label,km:r.km,min:r.min,geo:r.geo,est:r.est,toll,stAx});
     }
-    S.vres={veh,price,fuel:S.fuel,legs,stops:pts};
+    S.vres={veh,price,fuel:S.fuel,legs,stops:pts,free:!!V.free};
     renderVoyage();$('#resV').hidden=false;if(innerWidth<900)$('#resV').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){toast(e.message||'Calcul du voyage impossible')}
   btn.disabled=false;btn.textContent='Calculer le voyage';
@@ -1163,7 +1244,7 @@ function renderVoyage(){
   const r=S.vres,c=computeVoyage();if(!c)return;
   $('#vTotal').textContent=eur(c.total);
   const names=r.stops.map(s=>s.city||s.label);
-  $('#vRoute').textContent=`${names.join(' → ')}${V.ret?' → '+names[0]:''} · ${c.days} jour${c.days>1?'s':''}, ${c.nights} nuit${c.nights>1?'s':''} · ${V.pax} voyageur${V.pax>1?'s':''}`;
+  $('#vRoute').textContent=`${names.join(' → ')}${V.ret?' → '+names[0]:''}${r.free?' · sans péages':''} · ${c.days} jour${c.days>1?'s':''}, ${c.nights} nuit${c.nights>1?'s':''} · ${V.pax} voyageur${V.pax>1?'s':''}`;
   $('#vPer').textContent=eur(c.per);$('#vDay').textContent=eur(c.perDay);$('#vKm').textContent=num(c.km,0)+' km';
   const parts=[['Carburant',c.fuel,'#3b82f6'],['Péages',c.toll,'#f59e0b'],['Hôtel',c.hotel,'#a78bfa'],['Repas',c.meals,'#22c55e'],['Autres',c.other,'#94a3b8'],['Imprévus',c.margin,'#64748b']].filter(p=>p[1]>0.004);
   const mx=Math.max(...parts.map(p=>p[1]),1);
