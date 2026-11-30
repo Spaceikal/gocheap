@@ -905,11 +905,38 @@ function screenPick(){
   $('#authIn').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const p=ps.find(x=>x.id===b.dataset.pick);if(p)p.pin?screenPin(p):enterProfile(p)});
   $('#aNew').onclick=screenCreate;
   if($('#aClose'))$('#aClose').onclick=()=>{$('#auth').hidden=true};
-  if($('#aDel'))$('#aDel').onclick=async()=>{const p=ps.find(x=>x.id===PID);if(!p)return;
-    if(await ask(`Supprimer le profil « ${p.pseudo} » ?`,'Ses trajets, son garage et ses préférences seront effacés de ce téléphone. Exportez l\'historique en CSV avant si besoin.')){
-      SCOPED.forEach(k=>{try{localStorage.removeItem('pr_p_'+p.id+'_'+k)}catch(e){}});
-      store.rawSet('profiles',profiles().filter(x=>x.id!==p.id));store.rawSet('active',null);PID=null;$('#me').hidden=true;
-      profiles().length?screenPick():screenCreate()}};
+  if($('#aDel'))$('#aDel').onclick=()=>{const p=ps.find(x=>x.id===PID);if(p)screenDelete(p)};
+}
+/* Suppression d'un profil : code exigé (ou pseudo retapé si le profil n'a pas de code) */
+function screenDelete(p){
+  const n=hist.length;
+  authScreen(`${brand}
+  <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px;text-align:center">
+    <span class="av" style="background:${esc(p.color)};width:72px;height:72px;font-size:26px">${esc(initials(p.pseudo))}</span>
+    <h1>Supprimer « ${esc(p.pseudo)} » ?</h1>
+    <p>${n} trajet${n>1?'s':''}, le garage et les préférences de ce profil seront effacés de ce téléphone. Cette action est définitive.</p>
+    <button class="link" id="dExp">Exporter l'historique en CSV avant</button>
+  </div>
+  <div class="pcard">
+    <label class="l">${p.pin?'Saisissez votre code à 4 chiffres pour confirmer':`Pour confirmer, tapez le pseudo « ${esc(p.pseudo)} »`}
+      ${p.pin?'<input class="inp pin" id="dKey" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" autocomplete="off" style="width:100%">':'<input class="inp" id="dKey" autocomplete="off" autocapitalize="off">'}
+    </label>
+    <div class="hint" id="dErr" style="color:var(--bad);min-height:20px"></div>
+    <button class="cta" id="dGo" style="background:var(--bad);box-shadow:none">Supprimer définitivement</button>
+  </div>
+  <button class="link" id="dCancel" style="align-self:center">Annuler</button>`);
+  const k=$('#dKey');setTimeout(()=>k.focus(),50);
+  if(p.pin)k.oninput=()=>{k.value=k.value.replace(/\D/g,'').slice(0,4)};
+  $('#dExp').onclick=exportCsv;
+  $('#dCancel').onclick=screenPick;
+  $('#dGo').onclick=async()=>{
+    const ok=p.pin?(k.value.length===4&&await pinHash(p.id,k.value)===p.pin):k.value.trim()===p.pseudo;
+    if(!ok){$('#dErr').textContent=p.pin?'Code incorrect : profil non supprimé.':'Le pseudo ne correspond pas : profil non supprimé.';k.classList.remove('shake');void k.offsetWidth;k.classList.add('shake');k.value='';k.focus();return}
+    SCOPED.forEach(x=>{try{localStorage.removeItem('pr_p_'+p.id+'_'+x)}catch(e){}});
+    store.rawSet('profiles',profiles().filter(x=>x.id!==p.id));store.rawSet('active',null);PID=null;$('#me').hidden=true;
+    toast(`Profil « ${p.pseudo} » supprimé`);
+    profiles().length?screenPick():screenCreate();
+  };
 }
 function screenPin(p){
   authScreen(`${brand}
