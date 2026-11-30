@@ -75,6 +75,7 @@ public class MainActivity extends Activity {
                 } else cb.invoke(origin, true, false);
             }
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                externalAction = true;
                 if (fileCb != null) fileCb.onReceiveValue(null);
                 fileCb = cb;
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("*/*");
@@ -111,6 +112,16 @@ public class MainActivity extends Activity {
         } else super.onActivityResult(code, result, data);
     }
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); o.putString("pendingSms", pendingSms); }
+    private long pausedAt = 0;
+    private boolean externalAction = false; // retour depuis SMS, WhatsApp, répertoire, fichier : pas d'animation
+    @Override protected void onPause() { super.onPause(); pausedAt = System.currentTimeMillis(); }
+    @Override protected void onResume() {
+        super.onResume();
+        // Retour dans l'appli après au moins 30 s : on rejoue l'animation d'ouverture
+        boolean skip = externalAction; externalAction = false;
+        if (!skip && pausedAt > 0 && System.currentTimeMillis() - pausedAt >= 30000 && web != null)
+            web.evaluateJavascript("window.replaySplash&&window.replaySplash()", null);
+    }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 
     /** Export CSV de l'historique vers le dossier Téléchargements. */
@@ -118,6 +129,7 @@ public class MainActivity extends Activity {
         /** Envoie le récap via WhatsApp (ou WhatsApp Business) ; à défaut, le menu de partage. */
         @JavascriptInterface public void whatsapp(final String text) {
             runOnUiThread(() -> {
+                externalAction = true;
                 for (String pkg : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
                     Intent i = new Intent(Intent.ACTION_SEND);
                     i.setType("text/plain"); i.putExtra(Intent.EXTRA_TEXT, text); i.setPackage(pkg);
@@ -131,6 +143,7 @@ public class MainActivity extends Activity {
         /** SMS : choix du contact dans le répertoire, puis Messages s'ouvre sur sa conversation avec le récap prérempli. */
         @JavascriptInterface public void sms(final String text) {
             runOnUiThread(() -> {
+                externalAction = true;
                 pendingSms = text;
                 Intent pick = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
                 try { startActivityForResult(pick, 3); }

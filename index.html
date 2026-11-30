@@ -1066,7 +1066,7 @@ function screenCreate(){
   <div class="or">ou sans compte</div>
   <div class="pcard">
     <div style="display:flex;align-items:center;gap:12px"><div class="av" id="aPrev" style="background:${color}">?</div>
-      <label class="l" style="flex:1">Votre pseudo<input class="inp" id="aName" maxlength="24" autocomplete="nickname" placeholder="ex. Ikal"></label></div>
+      <label class="l" style="flex:1">Votre pseudo<input class="inp" id="aName" maxlength="24" autocomplete="nickname" placeholder="ex. John Doe"></label></div>
     <div class="between"><span class="hint">Couleur de l'avatar</span><div style="display:flex;gap:6px" id="aCols">${COLORS.map(([n,c])=>`<button class="sw" data-col="${c}" aria-label="${n}" aria-pressed="${c===color}" style="background:${c}"></button>`).join('')}</div></div>
     <label class="between" style="gap:10px;font-size:14px;cursor:pointer"><span><b style="font-weight:600">Code à 4 chiffres</b><br><span class="hint" style="font-size:12px">Protège vos trajets si le téléphone est partagé</span></span><input type="checkbox" id="aPinOn" style="width:24px;height:24px;flex:none"></label>
     <input class="inp pin" id="aPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" aria-label="Code à 4 chiffres" hidden>
@@ -1299,14 +1299,24 @@ async function checkUpdate(){
   }catch(e){}
 }
 setTimeout(checkUpdate,3500);
-/* ---------- Ouverture ---------- */
-(function(){
-  const sp=$('#splash');let done=false;
+/* ---------- Ouverture : animation au lancement et au retour dans l'appli ---------- */
+const SPLASH_HTML=$('#splash').outerHTML;
+function playSplash(){
+  let sp=$('#splash');
+  if(!sp){document.body.insertAdjacentHTML('afterbegin',SPLASH_HTML);sp=$('#splash')}
+  let done=false;
   const end=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>sp.remove(),400)};
-  gate();
   sp.addEventListener('click',end);
   setTimeout(end,matchMedia('(prefers-reduced-motion: reduce)').matches?400:2700);
-})();
+}
+window.replaySplash=()=>{if(!$('#splash'))playSplash()};
+gate();playSplash();
+// Navigateur / appli installée : rejoue l'animation après 30 s passées hors de l'appli
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(!window.GoCheapAndroid&&hiddenAt&&Date.now()-hiddenAt>=30000)window.replaySplash();
+});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
