@@ -157,6 +157,25 @@ header{flex-wrap:wrap}.logo i{flex:none}
 .shake{animation:shake .35s}
 .me{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,.25)}
 header .logo{flex:1}
+.rhead{position:sticky;top:0;z-index:30;margin:-18px -18px 0;padding:14px 18px 10px;background:var(--dark);border-radius:20px 20px 0 0;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 14px -12px rgba(0,0,0,.7)}
+.rsub{display:flex;align-items:center;gap:8px;min-height:40px;font-size:13px;color:#94a3b8}
+#rTime{white-space:nowrap}.rmini{color:#fff;font-weight:700;white-space:nowrap}
+.qacts{margin-left:auto;display:flex;gap:6px}
+.qacts button{width:40px;height:40px;border-radius:11px;border:1px solid #334155;background:#1e293b;color:#fff;display:grid;place-items:center}
+.qacts button:active{background:#334155}
+.acc{border:1px solid #334155;border-radius:14px;padding:12px 14px}
+.acc>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:28px}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary b,.sthead b{display:block;font-size:15px;color:#fff}.acc>summary small,.sthead small{display:block;font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{flex:none;color:#cbd5e1;transition:transform .2s}
+.acc[open]>summary .chev,.sthead[aria-expanded=true] .chev{transform:rotate(180deg)}
+.stbox{border:1px solid #166534;background:#052e16;border-radius:14px;padding:12px 14px}
+.sthead{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;color:inherit;min-height:44px}
+.stchev{flex:none;width:40px;height:40px;border-radius:11px;background:#14532d;display:grid;place-items:center}
+.stchev .chev{color:#bbf7d0}
+.tripsum{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.tripsum b{display:block;font-size:16px}.tripsum small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsedit{flex:none;display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--acc);padding:8px 10px;border-radius:10px;background:var(--acc-soft)}
 .ntrow{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px dashed var(--line);border-radius:12px;cursor:pointer;color:var(--ink)}
 .ntrow b{display:block;font-size:14px;font-weight:600}.ntrow small{display:block;font-size:12px;color:var(--mute)}
 .tgl{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;border-radius:999px;background:#cbd5e1;position:relative;cursor:pointer;transition:background .2s}
@@ -288,6 +307,7 @@ header .logo{flex:1}
     </div>
     <label class="l">Conduite<select class="inp" id="bDrive"><option value="0.9">Éco (−10 %)</option><option value="1" selected>Normale</option><option value="1.15">Dynamique (+15 %)</option></select></label>
   </div>
+  <button class="tripsum" id="tripSum" hidden aria-label="Modifier le trajet"><span style="flex:1;min-width:0;text-align:left"><b id="tsA"></b><small id="tsB"></small></span><span class="tsedit"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Modifier</span></button>
   <div class="card" id="tripCard">
     <div class="field"><span class="dot"></span><div style="flex:1"><small>DÉPART</small><input id="from" autocomplete="off" placeholder="Ville ou adresse" aria-label="Départ"></div>
       <button class="ico" id="locate" aria-label="Utiliser ma position" style="border:0;width:40px;height:40px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -304,7 +324,7 @@ header .logo{flex:1}
     <label class="l" id="kmBox" hidden>Distance aller (km)<input class="inp" id="kmManual" type="number" min="1" step="1" inputmode="numeric" placeholder="ex. 135"></label>
   </div>
 
-  <div class="card">
+  <div class="card" id="vehCard">
     <div class="between"><h2>Mon véhicule</h2><button class="link" id="freeToggle">Saisie libre</button></div>
     <label class="l">Choisir dans la liste<select id="veh"></select></label>
     <div id="freeBox" hidden class="grid" style="gap:8px">
@@ -370,13 +390,15 @@ header .logo{flex:1}
     <div class="hint" style="color:#cbd5e1" id="bHint"></div>
   </div>
   <div class="res" id="res" hidden>
-    <div class="between">
+    <div class="rhead" id="rHead">
       <div class="seg2" role="group" aria-label="Niveau de détail">
         <button aria-pressed="true" data-m="simple">Simple</button>
         <button aria-pressed="false" data-m="detail">Détails</button>
         <button aria-pressed="false" data-m="cmp" id="cmpTab">Sans péages</button>
       </div>
-      <span class="hint" style="color:#94a3b8" id="rTime"></span>
+      <div class="rsub"><span id="rTime"></span><span class="rmini" id="rMini"></span>
+        <div class="qacts" id="qActs" hidden><button data-q="save" aria-label="Enregistrer" title="Enregistrer"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button data-q="copy" aria-label="Copier le résumé" title="Copier le résumé"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><button data-q="sms" aria-label="Envoyer par SMS" title="Envoyer par SMS"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></button><button data-q="wa" aria-label="Envoyer par WhatsApp" title="Envoyer par WhatsApp"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg></button></div>
+      </div>
     </div>
     <div><div style="font-size:14px;color:#94a3b8" id="rLabel">Coût carburant estimé</div><div class="big" id="rCost">—</div><div style="font-size:14px;color:#cbd5e1" id="rRoute"></div><div style="font-size:14px;color:#fde68a;margin-top:4px" id="rToll" hidden></div><div style="font-size:14px;color:#86efac;margin-top:4px" id="rBest" hidden></div></div>
     <div class="kpis">
@@ -384,7 +406,9 @@ header .logo{flex:1}
       <div class="kpi"><span>Litres</span><b id="rL"></b></div>
       <div class="kpi"><span>€ / km</span><b id="rEkm"></b></div>
     </div>
-    <div id="detail" hidden class="grid" style="gap:12px">
+    <details id="detail" hidden class="acc">
+      <summary><span style="flex:1;min-width:0"><b>Réglages du calcul</b><small id="dSetSum"></small></span><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="grid" style="gap:12px;margin-top:12px">
       <div class="f3">
         <label class="l">Conduite<select class="inp" id="dDrive"><option value="0.9">Éco (−10 %)</option><option value="1" selected>Normale</option><option value="1.15">Dynamique (+15 %)</option></select></label>
         <label class="l">Personnes<input class="inp" id="dPax" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
@@ -401,8 +425,18 @@ header .logo{flex:1}
           <div class="hint" style="color:#94a3b8">Tarifs officiels 2026 classe 1 (voiture), source <a href="https://www.autoroutes.sanef.com/fr/tarifs-peage" target="_blank" rel="noopener" style="color:#93c5fd">autoroutes.sanef.com</a>. Portiques détectés sur l'itinéraire grâce à OpenStreetMap.</div>
         </div>
       </div>
-      <div class="lines" id="dLines"></div>
+      </div>
+    </details>
+    <div id="stBox" hidden class="stbox">
+      <button class="sthead" id="stToggle" aria-expanded="false" aria-controls="stBody"><span style="flex:1;min-width:0;text-align:left"><b id="stTitle">Stations sur le trajet</b><small id="stSub">Recherche…</small></span><span class="stchev"><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <div id="stBody" hidden class="grid" style="gap:8px;margin-top:10px">
+        <div class="legend"><span><i style="background:#16a34a"></i>parmi les moins chères</span><span><i style="background:#d97706"></i>dans la moyenne</span><span><i style="background:#dc2626"></i>plus chères</span></div>
+        <div class="hint" style="color:#94a3b8">Touchez la coche verte pour recalculer avec le prix d'une station.</div>
+        <div id="stList" class="grid" style="gap:6px"></div>
+      </div>
     </div>
+    <div id="upper" class="grid" style="gap:12px">
+    <div class="lines" id="dLines" hidden></div>
     <div id="cmp" hidden class="grid" style="gap:12px">
       <div class="cmpt" id="cmpTable"></div>
       <div class="hint" style="color:#e2e8f0;font-size:14px;line-height:1.45" id="cmpSay"></div>
@@ -411,12 +445,7 @@ header .logo{flex:1}
     <div id="mapWrap" hidden class="grid" style="gap:12px">
       <div id="map"></div>
       <div class="legend" id="mapLegend" hidden><span><i style="background:#3b82f6"></i>itinéraire retenu</span><span><i style="background:#22c55e"></i>alternative</span></div>
-      <div class="grid" style="gap:8px" id="stBox" hidden>
-        <div class="between"><b style="font-size:15px" id="stTitle">Stations les moins chères sur le trajet</b></div>
-        <div class="legend"><span><i style="background:#16a34a"></i>parmi les moins chères</span><span><i style="background:#d97706"></i>dans la moyenne</span><span><i style="background:#dc2626"></i>plus chères</span></div>
-        <div class="hint" style="color:#94a3b8;margin-top:-4px">Touchez la coche verte pour recalculer avec le prix d'une station.</div>
-        <div id="stList" class="grid" style="gap:6px"></div>
-      </div>
+    </div>
     </div>
     <div class="warn" id="rWarn" hidden></div>
     <div class="acts">
@@ -712,7 +741,7 @@ async function go(){
     if(!S.to&&$('#to').value.trim()) S.to=await geocode($('#to').value.trim());
     if(!(manKm>0)){ if(!S.from||!S.to) throw new Error('Indiquez un départ et une arrivée, ou une distance'); r=await route(S.from,S.to,$('#noToll').checked) }
     S.last={from:S.from?.city||$('#from').value||'Départ',to:S.to?.city||$('#to').value||'Arrivée',fromC:S.from?.c,toC:S.to?.c,km:r.km,min:r.min,geo:r.geo,est:r.est,an:r.an,free:!!r.free,hasToll:!!r.hasToll,ar:S.ar,veh,fuel:S.fuel,price,psrc:$('#psrc').value};
-    S.tA=null; S.stations=null; S.alt=null; $('#res').hidden=false; render(); tollAuto(); loadRouteStations(); if(innerWidth<900)$('#res').scrollIntoView({behavior:'smooth',block:'start'});
+    S.tA=null; S.stations=null; S.alt=null; S.stOpen=false; if(mobile())setFormMin(true); $('#res').hidden=false; render(); tollAuto(); loadRouteStations(); if(innerWidth<900)$('#res').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){toast(e.message||'Calcul impossible')}
   btn.disabled=false;btn.textContent='Calculer le coût';
 }
@@ -721,6 +750,7 @@ function setQm(m){
   S.qm=m; store.set('qm',m);
   $$('#qmSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.qm===m));
   const bud=m==='budget', voy=m==='voyage';
+  S.formMin=false; $('#tripSum').hidden=true; $('#vehCard').hidden=false; $('.ctarow').hidden=false;
   $('#tripCard').hidden=bud||voy; $('#budgetCard').hidden=!bud; $('#voyageCard').hidden=!voy;
   $('#res').hidden=bud||voy||!S.last; $('#resB').hidden=!bud; $('#resV').hidden=!voy||!S.vres;
   $('#recent').hidden=voy;
@@ -756,7 +786,7 @@ function render(){
   const tm=$('#dTollMode').value;$('#tollMan').hidden=tm!=='man';$('#tollAuto').hidden=tm!=='auto';$('#tollBox').hidden=tm==='none';
   $('#rRoute').textContent=`${c.from} → ${c.to}${c.ar===2?' · aller-retour':''}${c.free?' · sans péages':''} · ${c.veh.name}`;
   $('#rKm').textContent=`${num(c.km,0)} km`;$('#rL').textContent=`${num(c.L)} L`;$('#rEkm').textContent=num(c.perKm,3)+' €';
-  $('#rTime').textContent=c.min?`${Math.floor(c.min/60)} h ${String(Math.round(c.min%60)).padStart(2,'0')} par trajet`:'';
+  $('#rTime').textContent=c.min?hm(c.min)+(c.ar===2?' × 2':''):'';
   $('#rWarn').hidden=!c.est;$('#rWarn').textContent='Itinéraire indisponible : distance estimée à vol d\'oiseau × 1,3. Saisissez la distance pour plus de précision.';
   const L=[['Consommation retenue',`${num(c.cons)} L/100 km`],[`${FUELS[c.fuel].n}`,`${num(c.price,3)} €/L`],['Carburant',eur(c.fc)]];
   if(c.tollTot>0)L.push([c.ar===2?`Péages (aller ${eur(c.tp.go)} · retour ${eur(c.tp.back)})`:'Péages',eur(c.tollTot)]);
@@ -766,11 +796,29 @@ function render(){
   L.push(['Coût aux 100 km',eur(c.cons*c.price)],['CO₂ émis (approx.)',`${num(c.co2,0)} kg`]);
   if(c.ar===1)L.push(['Si aller-retour',eur(c.fc*2+c.tp.go+c.tp.back)]);
   $('#dLines').innerHTML=L.map(([a,b])=>a==='hr'?'<hr>':`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
-  renderBest(c); $('#detail').hidden=S.mode!=='detail'; $('#cmp').hidden=S.mode!=='cmp'; $('#mapWrap').hidden=S.mode==='simple'; $('#mapLegend').hidden=S.mode!=='cmp'||!S.alt;
+  renderBest(c); const m=S.mode;
+  $('#detail').hidden=m!=='detail'; $('#dLines').hidden=m!=='detail'; $('#cmp').hidden=m!=='cmp'; $('#mapWrap').hidden=m==='simple'; $('#mapLegend').hidden=m!=='cmp'||!S.alt;
+  $('#qActs').hidden=m==='simple'; $('#rMini').textContent=m==='simple'?'':`· ${eur(c.total)}`;
+  const stOpen=!!S.stOpen&&m!=='simple'; $('#stBox').hidden=m==='simple'; $('#stBody').hidden=!stOpen; $('#upper').hidden=stOpen; $('#stToggle').setAttribute('aria-expanded',stOpen);
+  $('#dSetSum').textContent=`Conduite ${({'0.9':'éco','1':'normale','1.15':'dynamique'})[$('#dDrive').value]||'normale'} · ${c.pax} pers. · Péages ${c.free?'aucun (nationales)':({auto:'auto',man:'saisis',none:'aucun'})[$('#dTollMode').value]}${c.tollTot>0?' '+eur(c.tollTot):''}`;
+  renderTripSum(c);
   $('#cmpTab').textContent=c.free?'Avec autoroute':'Sans péages';
   if(S.mode==='cmp')renderCmp(c);
   if(S.mode!=='simple'){drawMap();renderStations(c)}
 }
+
+/* ---------- Moins de défilement : raccourcis, volet stations, formulaire résumé ---------- */
+$('#qActs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)$('#'+b.dataset.q).click()});
+$('#stToggle').onclick=()=>{S.stOpen=!S.stOpen;render();
+  if(S.stOpen){const y=$('#stBox').getBoundingClientRect().top+scrollY-$('#rHead').offsetHeight-8;scrollTo({top:y,behavior:'smooth'})}
+  else setTimeout(()=>S.map&&S.map.resize(),50)};
+const mobile=()=>innerWidth<900;
+function setFormMin(on){S.formMin=on&&S.qm==='trip';const mn=!!S.formMin;
+  $('#tripCard').hidden=mn||S.qm!=='trip';$('#vehCard').hidden=mn;$('.ctarow').hidden=mn;$('#tripSum').hidden=!mn;}
+function renderTripSum(c){if(!S.formMin)return;
+  $('#tsA').textContent=`${c.from} → ${c.to}`;
+  $('#tsB').textContent=`${c.ar===2?'Aller-retour':'Aller simple'}${c.free?' · sans péages':''} · ${c.veh.name} · ${FUELS[c.fuel].n} ${num(c.price,3)} €`;}
+$('#tripSum').onclick=()=>{setFormMin(false);scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#to').focus(),300)};
 /* ---------- Comparaison autoroute / sans péages ---------- */
 const hm=m=>m==null?'—':m<59.5?`${Math.round(m)} min`:`${Math.floor(Math.round(m)/60)} h ${String(Math.round(m)%60).padStart(2,'0')}`;
 async function loadAlt(){
@@ -875,9 +923,9 @@ function renderBest(c){
 }
 function renderStations(c){
   const st=S.stations, box=$('#stBox');
-  if(!st){box.hidden=false;$('#stList').innerHTML='<div class="hint" style="color:#94a3b8">Recherche des stations le long du trajet…</div>';return}
-  box.hidden=false;
-  $('#stTitle').textContent=`${FUELS[st.fuel].n} : stations les moins chères sur le trajet (${st.list.length} à moins de 3 km)`;
+  if(!st){$('#stSub').textContent='Recherche des stations le long du trajet…';$('#stList').innerHTML='';return}
+  $('#stTitle').textContent=`Stations ${FUELS[st.fuel].n} sur le trajet`;
+  $('#stSub').textContent=st.list.length?`${st.list.length} à moins de 3 km · dès ${num(st.list[0].p,3)} € à ${st.list[0].ville}`:(st.err?'Prix indisponibles pour le moment':'Aucune station à proximité');
   if(!st.list.length){$('#stList').innerHTML=`<div class="hint" style="color:#94a3b8">${st.err?'Prix des stations indisponibles pour le moment.':'Aucune station trouvée à proximité du trajet.'}</div>`;return}
   $('#stList').innerHTML=st.list.slice(0,5).map(s=>{const gain=(c.price-s.p)*c.L;return`<div class="st"><div><span class="p" style="color:${s.p<=st.list[0].p+0.0005?'#86efac':'#fff'}">${num(s.p,3)} €</span> · ${esc(s.ville)}<small>${esc(s.adresse)} · à ${num(s.at,0)} km du départ${s.off>0.4?` · détour ~${num(s.off*2,1)} km`:''}${s.h24==='Oui'?' · 24/24':''}${gain>0.05?` · −${eur(gain)} sur ce trajet`:''}</small></div><button data-usest="${esc(String(s.id))}" aria-label="Utiliser ce prix : ${num(s.p,3)} € à ${esc(s.ville)}" title="Utiliser ce prix"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button></div>`}).join('');
 }
@@ -1018,7 +1066,7 @@ $('#wa').onclick=()=>{const t=recap();if(!t)return;
   if(window.GoCheapAndroid?.whatsapp){try{GoCheapAndroid.whatsapp(t);return}catch(e){}}
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')||(location.href='https://wa.me/?text='+encodeURIComponent(t))};
 /* Remise à zéro : efface le trajet en cours, garde véhicule, prix, garage et historique */
-$('#reset').onclick=()=>{
+$('#reset').onclick=()=>{setFormMin(false);S.stOpen=false;
   S.from=S.to=null;S.last=null;S.tA=null;S.stations=null;S.local=null;S.fitKey=null;
   ['from','to','kmManual','bAmount'].forEach(id=>$('#'+id).value='');
   if(!$('#kmBox').hidden)$('#kmToggle').click();
