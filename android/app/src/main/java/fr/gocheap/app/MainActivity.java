@@ -127,6 +127,15 @@ public class MainActivity extends Activity {
     /** Export CSV de l'historique vers le dossier Téléchargements. */
     class Bridge {
         /** Envoie le récap via WhatsApp (ou WhatsApp Business) ; à défaut, le menu de partage. */
+        @JavascriptInterface public void share(final String text) {
+            runOnUiThread(() -> {
+                externalAction = true;
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                try { startActivity(Intent.createChooser(i, "Envoyer le récap")); } catch (Exception e) { externalAction = false; }
+            });
+        }
         @JavascriptInterface public void whatsapp(final String text) {
             runOnUiThread(() -> {
                 externalAction = true;

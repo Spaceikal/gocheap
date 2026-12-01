@@ -157,6 +157,12 @@ header{flex-wrap:wrap}.logo i{flex:none}
 .shake{animation:shake .35s}
 .me{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,.25)}
 header .logo{flex:1}
+.acts5{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+.acts5 .ghost{font-size:11px!important;padding:0 1px!important}
+.seg button svg{vertical-align:-4px;margin-right:6px}
+.calcin{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:15px}
+.bsaved{display:flex;gap:6px;flex-wrap:wrap}.bsaved button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13px}
+#resB .rhead .qacts{margin-left:auto}
 .rhead{position:sticky;top:0;z-index:30;margin:-18px -18px 0;padding:14px 18px 10px;background:var(--dark);border-radius:20px 20px 0 0;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 14px -12px rgba(0,0,0,.7)}
 .rsub{display:flex;align-items:center;gap:8px;min-height:40px;font-size:13px;color:#94a3b8}
 #rTime{white-space:nowrap}.rmini{color:#fff;font-weight:700;white-space:nowrap}
@@ -306,7 +312,10 @@ header .logo{flex:1}
       <button class="chip" data-amt="plein" style="flex:1 0 56px">Le plein</button>
     </div>
     <label class="l">Conduite<select class="inp" id="bDrive"><option value="0.9">Éco (−10 %)</option><option value="1" selected>Normale</option><option value="1.15">Dynamique (+15 %)</option></select></label>
+    <button class="calcin" id="goInB" data-go><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h4"/></svg>Calculer les kilomètres</button>
+    <div id="bSaved" class="grid" style="gap:6px" hidden></div>
   </div>
+  <button class="tripsum" id="budSum" hidden aria-label="Modifier le budget"><span style="flex:1;min-width:0;text-align:left"><b id="bsA"></b><small id="bsB"></small></span><span class="tsedit"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Modifier</span></button>
   <button class="tripsum" id="tripSum" hidden aria-label="Modifier le trajet"><span style="flex:1;min-width:0;text-align:left"><b id="tsA"></b><small id="tsB"></small></span><span class="tsedit"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Modifier</span></button>
   <div class="card" id="tripCard">
     <div class="field"><span class="dot"></span><div style="flex:1"><small>DÉPART</small><input id="from" autocomplete="off" placeholder="Ville ou adresse" aria-label="Départ"></div>
@@ -317,9 +326,10 @@ header .logo{flex:1}
       <button class="ico" id="swap" aria-label="Inverser départ et arrivée" style="border:0;width:40px;height:40px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4"/></svg></button>
       <div class="sugg" id="sg-to" hidden></div></div>
     <div class="seg" id="ar">
-      <button aria-pressed="true" data-v="1">Aller simple</button>
-      <button aria-pressed="false" data-v="2">Aller-retour</button>
+      <button aria-pressed="true" data-v="1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Aller simple</button>
+      <button aria-pressed="false" data-v="2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Aller-retour</button>
     </div>
+    <button class="calcin" id="goIn" data-go><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h4"/></svg>Calculer le coût</button>
     <button class="link" id="kmToggle" style="align-self:flex-start">Je connais déjà la distance</button>
     <label class="l" id="kmBox" hidden>Distance aller (km)<input class="inp" id="kmManual" type="number" min="1" step="1" inputmode="numeric" placeholder="ex. 135"></label>
   </div>
@@ -380,6 +390,7 @@ header .logo{flex:1}
     </div>
   </div>
   <div class="res" id="resB" hidden>
+    <div class="rhead"><div class="rsub" style="min-height:40px"><span style="color:#fff;font-weight:700;font-size:14px;white-space:nowrap">Budget</span><span class="rmini" id="bMini" style="white-space:nowrap"></span><div class="qacts" id="bActs"><button data-q="bSave" aria-label="Enregistrer" title="Enregistrer"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button data-q="bShare" aria-label="Envoyer (partager)" title="Envoyer (partager)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button><button data-q="bCopy" aria-label="Copier le résumé" title="Copier le résumé"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><button data-q="bSms" aria-label="Envoyer par SMS" title="Envoyer par SMS"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></button><button data-q="bWa" aria-label="Envoyer par WhatsApp" title="Envoyer par WhatsApp"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg></button></div></div></div>
     <div><div style="font-size:14px;color:#94a3b8" id="bLabel">Distance possible</div><div class="big" id="bKm">—</div><div style="font-size:14px;color:#cbd5e1" id="bVeh"></div></div>
     <div class="kpis">
       <div class="kpi"><span>Litres</span><b id="bL"></b></div>
@@ -388,6 +399,7 @@ header .logo{flex:1}
     </div>
     <div class="lines" id="bLines"></div>
     <div class="hint" style="color:#cbd5e1" id="bHint"></div>
+    <div class="acts acts5"><button class="ghost" id="bSave"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Enregistrer</button><button class="ghost" id="bShare"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Envoyer</button><button class="ghost" id="bCopy"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier</button><button class="ghost" id="bSms"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>SMS</button><button class="ghost" id="bWa"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg>WhatsApp</button></div>
   </div>
   <div class="res" id="res" hidden>
     <div class="rhead" id="rHead">
@@ -397,7 +409,7 @@ header .logo{flex:1}
         <button aria-pressed="false" data-m="cmp" id="cmpTab">Sans péages</button>
       </div>
       <div class="rsub"><span id="rTime"></span><span class="rmini" id="rMini"></span>
-        <div class="qacts" id="qActs" hidden><button data-q="save" aria-label="Enregistrer" title="Enregistrer"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button data-q="copy" aria-label="Copier le résumé" title="Copier le résumé"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><button data-q="sms" aria-label="Envoyer par SMS" title="Envoyer par SMS"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></button><button data-q="wa" aria-label="Envoyer par WhatsApp" title="Envoyer par WhatsApp"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg></button></div>
+        <div class="qacts" id="qActs"><button data-q="save" aria-label="Enregistrer" title="Enregistrer"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button data-q="share" aria-label="Envoyer (partager)" title="Envoyer (partager)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button><button data-q="copy" aria-label="Copier le résumé" title="Copier le résumé"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><button data-q="sms" aria-label="Envoyer par SMS" title="Envoyer par SMS"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></button><button data-q="wa" aria-label="Envoyer par WhatsApp" title="Envoyer par WhatsApp"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg></button></div>
       </div>
     </div>
     <div><div style="font-size:14px;color:#94a3b8" id="rLabel">Coût carburant estimé</div><div class="big" id="rCost">—</div><div style="font-size:14px;color:#cbd5e1" id="rRoute"></div><div style="font-size:14px;color:#fde68a;margin-top:4px" id="rToll" hidden></div><div style="font-size:14px;color:#86efac;margin-top:4px" id="rBest" hidden></div></div>
@@ -448,12 +460,7 @@ header .logo{flex:1}
     </div>
     </div>
     <div class="warn" id="rWarn" hidden></div>
-    <div class="acts">
-      <button class="ghost" id="save"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Enregistrer</button>
-      <button class="ghost" id="copy"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier</button>
-      <button class="ghost" id="sms"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>SMS</button>
-      <button class="ghost" id="wa"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg>WhatsApp</button>
-    </div>
+    <div class="acts acts5"><button class="ghost" id="save"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Enregistrer</button><button class="ghost" id="share"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Envoyer</button><button class="ghost" id="copy"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier</button><button class="ghost" id="sms"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>SMS</button><button class="ghost" id="wa"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg>WhatsApp</button></div>
   </div>
   <div class="card" id="recent">
     <div class="between"><h2>Derniers trajets</h2><button class="link" data-goto="histo">Tout voir</button></div>
@@ -519,7 +526,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const num=(n,d=1)=>n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 /* Données : globales (prix, tarifs) ou propres au profil actif (trajets, garage, préférences) */
-const SCOPED=['hist','garage','fav','qm','tollMode'];
+const SCOPED=['hist','garage','fav','qm','tollMode','budgets'];
 let PID=null;
 const skey=k=>SCOPED.includes(k)&&PID?'pr_p_'+PID+'_'+k:'pr_'+k;
 const store={get(k,d){try{const v=localStorage.getItem(skey(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(skey(k),JSON.stringify(v))}catch(e){}},
@@ -750,22 +757,23 @@ function setQm(m){
   S.qm=m; store.set('qm',m);
   $$('#qmSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.qm===m));
   const bud=m==='budget', voy=m==='voyage';
-  S.formMin=false; $('#tripSum').hidden=true; $('#vehCard').hidden=false; $('.ctarow').hidden=false;
+  S.formMin=false;S.budMin=false;$('#budSum').hidden=true; $('#tripSum').hidden=true; $('#vehCard').hidden=false; $('.ctarow').hidden=false;
   $('#tripCard').hidden=bud||voy; $('#budgetCard').hidden=!bud; $('#voyageCard').hidden=!voy;
   $('#res').hidden=bud||voy||!S.last; $('#resB').hidden=!bud; $('#resV').hidden=!voy||!S.vres;
   $('#recent').hidden=voy;
   $('#go').textContent=bud?'Calculer les kilomètres':voy?'Calculer le voyage':'Calculer le coût';
-  if(bud)renderBudget(); if(voy)renderStops();
+  if(bud){renderBudget();renderBudgets()} if(voy)renderStops();
 }
 function renderBudget(){
   if(S.qm!=='budget')return;
   const amt=parseFloat($('#bAmount').value), price=parseFloat($('#price').value), v=vehicleForCalc(), drive=parseFloat($('#bDrive').value)||1;
   $$('#bChips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.amt===String(amt)||(b.dataset.amt==='plein'&&S.bPlein&&+amt===S.bPlein)));
   if(!(amt>0)||!(price>0)||!v){$('#bKm').textContent='—';$('#bLabel').textContent='Saisissez un montant';$('#bVeh').textContent=v?`${v.name} · ${num(v.cons)} L/100 km`:'Indiquez la consommation du véhicule';
-    ['bL','bAR','bTank'].forEach(id=>$('#'+id).textContent='');$('#bLines').innerHTML='';$('#bHint').textContent='';return}
+    $('#bMini').textContent='';    ['bL','bAR','bTank'].forEach(id=>$('#'+id).textContent='');$('#bLines').innerHTML='';$('#bHint').textContent='';return}
   const cons=v.cons*drive, L=amt/price, km=L/cons*100, fu=FUELS[S.fuel];
   $('#bLabel').textContent=`Avec ${eur(amt)} de ${fu.n}, vous pouvez rouler environ`;
   $('#bKm').textContent=`${num(km,0)} km`;
+  $('#bMini').textContent=`· ${num(km,0)} km`;
   $('#bVeh').textContent=`${v.name} · ${num(cons)} L/100 km · ${num(price,3)} €/L`;
   $('#bL').textContent=`${num(L)} L`;
   $('#bAR').textContent=`${num(km/2,0)} km`;
@@ -798,7 +806,7 @@ function render(){
   $('#dLines').innerHTML=L.map(([a,b])=>a==='hr'?'<hr>':`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
   renderBest(c); const m=S.mode;
   $('#detail').hidden=m!=='detail'; $('#dLines').hidden=m!=='detail'; $('#cmp').hidden=m!=='cmp'; $('#mapWrap').hidden=m==='simple'; $('#mapLegend').hidden=m!=='cmp'||!S.alt;
-  $('#qActs').hidden=m==='simple'; $('#rMini').textContent=m==='simple'?'':`· ${eur(c.total)}`;
+  $('#rMini').textContent=`· ${eur(c.total)}`;
   const stOpen=!!S.stOpen&&m!=='simple'; $('#stBox').hidden=m==='simple'; $('#stBody').hidden=!stOpen; $('#upper').hidden=stOpen; $('#stToggle').setAttribute('aria-expanded',stOpen);
   $('#dSetSum').textContent=`Conduite ${({'0.9':'éco','1':'normale','1.15':'dynamique'})[$('#dDrive').value]||'normale'} · ${c.pax} pers. · Péages ${c.free?'aucun (nationales)':({auto:'auto',man:'saisis',none:'aucun'})[$('#dTollMode').value]}${c.tollTot>0?' '+eur(c.tollTot):''}`;
   renderTripSum(c);
@@ -807,6 +815,37 @@ function render(){
   if(S.mode!=='simple'){drawMap();renderStations(c)}
 }
 
+
+/* ---------- Envoi commun : copier, partager, SMS, WhatsApp ---------- */
+function copyText(t,msg){(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast(msg||'Résumé copié')).catch(()=>{prompt?.('Copiez le texte :',t)})}
+function smsText(t){if(window.GoCheapAndroid?.sms){try{GoCheapAndroid.sms(t);return}catch(e){}}location.href='sms:?&body='+encodeURIComponent(t)}
+function waText(t){if(window.GoCheapAndroid?.whatsapp){try{GoCheapAndroid.whatsapp(t);return}catch(e){}}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')||(location.href='https://wa.me/?text='+encodeURIComponent(t))}
+function shareText(t){if(window.GoCheapAndroid?.share){try{GoCheapAndroid.share(t);return}catch(e){}}
+  if(navigator.share){navigator.share({text:t}).catch(()=>{});return}copyText(t,'Texte copié : collez-le dans l\'appli de votre choix')}
+$('#share').onclick=()=>{const t=recap();if(t)shareText(t)};
+$$('[data-go]').forEach(b=>b.onclick=()=>$('#go').click());
+$('#bActs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)$('#'+b.dataset.q).click()});
+/* Budget : données, récap, enregistrement, résumé mobile */
+function budgetData(){const amt=parseFloat($('#bAmount').value),price=parseFloat($('#price').value),v=vehicleForCalc(),drive=parseFloat($('#bDrive').value)||1;
+  if(!(amt>0)||!(price>0)||!v)return null;const cons=v.cons*drive,L=amt/price;return{amt,price,v,drive,cons,L,km:L/cons*100,fu:FUELS[S.fuel]}}
+function recapBudget(){const r=budgetData();if(!r)return null;
+  return `Avec ${eur(r.amt)} de ${r.fu.n} à ${num(r.price,3)} €/L, ${r.v.name} roule environ ${num(r.km,0)} km (${num(r.L)} L à ${num(r.cons)} L/100 km), soit un aller-retour jusqu'à ${num(r.km/2,0)} km. Calculé avec GoCheap.`}
+$('#bCopy').onclick=()=>{const t=recapBudget();t?copyText(t):toast('Saisissez un montant')};
+$('#bShare').onclick=()=>{const t=recapBudget();t?shareText(t):toast('Saisissez un montant')};
+$('#bSms').onclick=()=>{const t=recapBudget();t?smsText(t):toast('Saisissez un montant')};
+$('#bWa').onclick=()=>{const t=recapBudget();t?waText(t):toast('Saisissez un montant')};
+function renderBudgets(){const list=store.get('budgets',[]);$('#bSaved').hidden=!list.length;
+  $('#bSaved').innerHTML=list.length?`<div class="between"><span class="hint">Mes budgets enregistrés</span><button class="link" id="bSavedClr" style="min-height:30px;padding:0">Effacer</button></div><div class="bsaved">${list.map((b,i)=>`<button data-bs="${i}">${eur(b.amt)} · ${num(b.km,0)} km</button>`).join('')}</div>`:''}
+$('#bSaved').addEventListener('click',e=>{if(e.target.id==='bSavedClr'){store.set('budgets',[]);renderBudgets();return}
+  const b=e.target.closest('[data-bs]');if(!b)return;const it=store.get('budgets',[])[+b.dataset.bs];if(it){$('#bAmount').value=it.amt;renderBudget()}});
+$('#bSave').onclick=()=>{const r=budgetData();if(!r){toast('Saisissez un montant');return}
+  const list=store.get('budgets',[]).filter(x=>!(x.amt===r.amt&&x.veh===r.v.name&&x.fuel===S.fuel));
+  list.unshift({amt:r.amt,km:Math.round(r.km),L:+r.L.toFixed(2),veh:r.v.name,fuel:S.fuel,price:r.price,d:new Date().toISOString()});
+  store.set('budgets',list.slice(0,6));renderBudgets();toast(`Budget ${eur(r.amt)} enregistré`)};
+function setBudMin(on){S.budMin=on&&S.qm==='budget';const mn=!!S.budMin;
+  $('#budgetCard').hidden=mn||S.qm!=='budget';$('#vehCard').hidden=mn;$('.ctarow').hidden=mn;$('#budSum').hidden=!mn;
+  if(mn){const r=budgetData();if(r){$('#bsA').textContent=`Budget ${eur(r.amt)} → ${num(r.km,0)} km`;$('#bsB').textContent=`${r.v.name} · ${r.fu.n} ${num(r.price,3)} € · conduite ${({'0.9':'éco','1':'normale','1.15':'dynamique'})[$('#bDrive').value]}`}}}
+$('#budSum').onclick=()=>{setBudMin(false);scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#bAmount').focus(),300)};
 /* ---------- Moins de défilement : raccourcis, volet stations, formulaire résumé ---------- */
 $('#qActs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)$('#'+b.dataset.q).click()});
 $('#stToggle').onclick=()=>{S.stOpen=!S.stOpen;render();
@@ -1050,7 +1089,7 @@ $('#psrc').onchange=()=>{if($('#psrc').value!=='nat'&&$('#psrc').value!=='man')l
 $('#price').oninput=()=>{$('#psrc').value='man';$('#priceInfo').textContent='Prix saisi par vous.'};
 $('#swap').onclick=()=>{[S.from,S.to]=[S.to,S.from];const a=$('#from').value;$('#from').value=$('#to').value;$('#to').value=a;loadLocal()};
 $('#locate').onclick=()=>{if(!navigator.geolocation){toast('Position indisponible');return}navigator.geolocation.getCurrentPosition(async p=>{try{const j=await (await fetch(`https://api-adresse.data.gouv.fr/reverse/?lon=${p.coords.longitude}&lat=${p.coords.latitude}`)).json();const f=j.features[0];S.from={l:f.properties.label,city:f.properties.city,c:f.geometry.coordinates};$('#from').value=f.properties.label;loadLocal()}catch(e){toast('Adresse introuvable')}},()=>toast('Position refusée ou indisponible'))};
-$('#go').onclick=()=>{if(S.qm==='budget'){renderBudget();if(innerWidth<900)$('#resB').scrollIntoView({behavior:'smooth',block:'start'})}else if(S.qm==='voyage')calcVoyage();else go()};
+$('#go').onclick=()=>{if(S.qm==='budget'){renderBudget();if(innerWidth<900){if(budgetData())setBudMin(true);$('#resB').scrollIntoView({behavior:'smooth',block:'start'})}}else if(S.qm==='voyage')calcVoyage();else go()};
 $('#v-trajet').addEventListener('input',()=>renderBudget());$('#v-trajet').addEventListener('change',()=>renderBudget());
 ['dDrive','dPax','dToll','dTollX'].forEach(id=>$('#'+id).addEventListener('input',render));
 $('#dTollMode').value=store.get('tollMode','auto');$('#dTollMode').addEventListener('change',()=>{store.set('tollMode',$('#dTollMode').value);render()});
