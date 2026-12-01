@@ -157,6 +157,7 @@ header{flex-wrap:wrap}.logo i{flex:none}
 .shake{animation:shake .35s}
 .me{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,.25)}
 header .logo{flex:1}
+.authfoot{margin-top:auto;padding-top:18px;text-align:center;font-size:12px;color:#64748b;letter-spacing:.2px}
 .acts5{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
 .acts5 .ghost{font-size:11px!important;padding:0 1px!important}
 .seg button svg{vertical-align:-4px;margin-right:6px}
@@ -1179,6 +1180,7 @@ function screenCreate(){
   };
   setTimeout(()=>$('#aName').focus(),50);
 }
+function verLabel(){const v='__APP_VERSION__';return v.startsWith('__')?'GoCheap · version web':'GoCheap v'+v}
 function screenPick(){
   const ps=profiles(),cur=store.raw('active',null);
   authScreen(`${brand}
@@ -1186,7 +1188,8 @@ function screenPick(){
   <div class="plist">${ps.map(p=>`<button class="prow" data-pick="${esc(p.id)}"><span class="av sm" style="background:${esc(p.color)}">${esc(initials(p.pseudo))}</span><span style="flex:1">${esc(p.pseudo)}<small>${p.id===cur?'Profil actuel':'Créé le '+new Date(p.created).toLocaleDateString('fr-FR')}${p.pin?' · protégé par code':''}</small></span></button>`).join('')}</div>
   <button class="chip" id="aNew" style="flex:none;min-height:50px">+ Nouveau profil</button>
   ${PID?`<button class="link" id="aDel" style="align-self:center;color:var(--bad)">Supprimer le profil actuel</button><button class="link" id="aClose" style="align-self:center">Fermer</button>`:''}
-  <div class="trust">${ICON_LOCK}<span>Les profils et leurs données restent sur ce téléphone.</span></div>`);
+  <div class="trust">${ICON_LOCK}<span>Les profils et leurs données restent sur ce téléphone.</span></div>
+  <footer class="authfoot">${verLabel()} · © ${new Date().getFullYear()} Tous droits réservés Ikal</footer>`);
   $('#authIn').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const p=ps.find(x=>x.id===b.dataset.pick);if(p)p.pin?screenPin(p):enterProfile(p)});
   $('#aNew').onclick=screenCreate;
   if($('#aClose'))$('#aClose').onclick=()=>{$('#auth').hidden=true};
