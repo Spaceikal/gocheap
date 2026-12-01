@@ -157,6 +157,11 @@ header{flex-wrap:wrap}.logo i{flex:none}
 .shake{animation:shake .35s}
 .me{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,.25)}
 header .logo{flex:1}
+.logo i#homeBtn{cursor:pointer;transition:transform .15s}.logo i#homeBtn:active{transform:scale(.92)}
+.rtgl{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0}
+.rtgl svg{transition:transform .2s}.rtgl[aria-expanded=true] svg{transform:rotate(180deg)}
+.rmore{min-height:40px;border-radius:12px;border:1px dashed var(--line);background:none;color:var(--acc);font-weight:600;font-size:14px}
+.homebadge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
 .authfoot{margin-top:auto;padding-top:18px;text-align:center;font-size:12px;color:#64748b;letter-spacing:.2px}
 .acts5{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
 .acts5 .ghost{font-size:11px!important;padding:0 1px!important}
@@ -259,7 +264,7 @@ header .logo{flex:1}
 <div class="auth" id="auth" hidden><div class="in" id="authIn"></div></div>
 <div class="wrap">
 <header>
-  <div class="logo"><i><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M3 11h12"/><path d="M15 8h2a2 2 0 0 1 2 2v7a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg></i>GoCheap</div>
+  <div class="logo"><i id="homeBtn" role="button" tabindex="0" aria-label="Mon adresse de départ" title="Mon adresse"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M3 11h12"/><path d="M15 8h2a2 2 0 0 1 2 2v7a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg></i>GoCheap</div>
   <button class="me" id="me" aria-label="Mon profil" hidden></button>
   <nav aria-label="Sections">
     <button data-view="trajet" aria-current="page">Trajet</button>
@@ -464,7 +469,7 @@ header .logo{flex:1}
     <div class="acts acts5"><button class="ghost" id="save"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Enregistrer</button><button class="ghost" id="share"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Envoyer</button><button class="ghost" id="copy"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier</button><button class="ghost" id="sms"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>SMS</button><button class="ghost" id="wa"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg>WhatsApp</button></div>
   </div>
   <div class="card" id="recent">
-    <div class="between"><h2>Derniers trajets</h2><button class="link" data-goto="histo">Tout voir</button></div>
+    <div class="between"><h2>Derniers trajets</h2><span style="display:flex;align-items:center;gap:6px"><button class="link" data-goto="histo">Tout voir</button><button class="rtgl" id="recentTgl" hidden aria-expanded="false" aria-label="Déplier les derniers trajets"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></span></div>
     <div id="recentList" class="grid" style="gap:8px"></div>
   </div>
  </div>
@@ -527,7 +532,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const num=(n,d=1)=>n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 /* Données : globales (prix, tarifs) ou propres au profil actif (trajets, garage, préférences) */
-const SCOPED=['hist','garage','fav','qm','tollMode','budgets'];
+const SCOPED=['hist','garage','fav','qm','tollMode','budgets','home'];
 let PID=null;
 const skey=k=>SCOPED.includes(k)&&PID?'pr_p_'+PID+'_'+k:'pr_'+k;
 const store={get(k,d){try{const v=localStorage.getItem(skey(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(skey(k),JSON.stringify(v))}catch(e){}},
@@ -991,8 +996,13 @@ function saveTrip(){
 }
 const tripHtml=(t,actions)=>`<div class="trip"><div><div class="t">${esc(t.from)} → ${esc(t.to)}${t.ar===2?' ⇄':''}</div><div class="s">${new Date(t.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} · ${num(t.km*t.ar,0)} km · ${esc(t.veh)} · ${num(t.price,3)} €/L</div></div><div class="row" style="flex-wrap:nowrap"><b>${eur(t.cost+(t.toll||0))}</b>${actions?`<div class="act"><button aria-label="Refaire ce trajet" data-redo="${esc(t.id)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button aria-label="Supprimer" data-del="${esc(t.id)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`:''}</div></div>`;
 function renderRecent(){
-  $('#recentList').innerHTML=hist.length?hist.slice(0,3).map(t=>tripHtml(t,true)).join(''):'<div class="empty">Vos trajets enregistrés apparaîtront ici.</div>';
+  const many=hist.length>=2,open=many&&!!S.recentOpen,tg=$('#recentTgl');
+  tg.hidden=!many;tg.setAttribute('aria-expanded',open);tg.setAttribute('aria-label',open?'Replier les derniers trajets':'Déplier les derniers trajets');
+  const more=Math.min(hist.length,3)-1;
+  $('#recentList').innerHTML=hist.length?hist.slice(0,open?3:1).map(t=>tripHtml(t,true)).join('')+(many&&!open?`<button class="rmore" data-rmore>+ ${more} autre${more>1?'s':''} trajet${more>1?'s':''}</button>`:''):'<div class="empty">Vos trajets enregistrés apparaîtront ici.</div>';
 }
+$('#recentTgl').onclick=()=>{S.recentOpen=!S.recentOpen;renderRecent()};
+$('#recentList').addEventListener('click',e=>{if(e.target.closest('[data-rmore]')){S.recentOpen=true;renderRecent()}});
 function renderHist(){
   const vehs=[...new Set(hist.map(t=>t.veh))], fv=$('#hVeh').value||'';
   $('#hVeh').innerHTML='<option value="">Tous les véhicules</option>'+vehs.map(v=>`<option${v===fv?' selected':''}>${esc(v)}</option>`).join('');
@@ -1112,8 +1122,8 @@ $('#reset').onclick=()=>{setFormMin(false);S.stOpen=false;
   if(!$('#kmBox').hidden)$('#kmToggle').click();
   $('#dDrive').value='1';$('#bDrive').value='1';$('#dPax').value='1';$('#dToll').value='0';$('#dTollX').value='0';
   setAr(1);$('#res').hidden=true;if(S.mode!=='simple')$('.seg2 button[data-m=simple]').click();
-  if($('#psrc').value!=='man'){$('#psrc').value='nat'}updatePrice();renderBudget();
-  scrollTo({top:0,behavior:'smooth'});(S.qm==='budget'?$('#bAmount'):$('#from')).focus();toast('Prêt pour un nouveau calcul')};
+  if($('#psrc').value!=='man'){$('#psrc').value='nat'}updatePrice();renderBudget();applyHome();
+  scrollTo({top:0,behavior:'smooth'});(S.qm==='budget'?$('#bAmount'):S.from?$('#to'):$('#from')).focus();toast('Prêt pour un nouveau calcul')};
 $('#exp').onclick=exportCsv;$('#imp').onchange=e=>e.target.files[0]&&importCsv(e.target.files[0]);
 $('#wipe').onclick=async()=>{if(hist.length&&await ask('Effacer tout l\'historique ?','Cette action est définitive sur cet appareil. Pensez à exporter en CSV avant.')){hist=[];store.set('hist',hist);renderHist();renderRecent()}};
 $('#hVeh').onchange=renderHist;$('#hSearch').oninput=renderHist;
@@ -1133,8 +1143,8 @@ async function pinHash(pid,pin){const txt='gocheap:'+pid+':'+pin;
 function loadProfileData(){
   garage=store.get('garage',[]);hist=store.get('hist',[]);favId=store.get('fav','cat-Opel Grandland 1.5 D 130');
   $('#dTollMode').value=store.get('tollMode','auto');
-  fillVeh();renderRecent();setQm(store.get('qm','trip'));
-  S.last=null;$('#res').hidden=true;
+  S.recentOpen=false;fillVeh();renderRecent();setQm(store.get('qm','trip'));
+  S.last=null;$('#res').hidden=true;$('#from').value='';S.from=null;applyHome();
 }
 function enterProfile(p){
   PID=p.id;store.rawSet('active',p.id);
@@ -1180,6 +1190,44 @@ function screenCreate(){
   };
   setTimeout(()=>$('#aName').focus(),50);
 }
+
+/* ---------- Mon adresse : départ automatique depuis la ville de l'utilisateur ---------- */
+function homeOf(){const x=store.get('home',null);return x&&x.c?x:null}
+function applyHome(force){const x=homeOf();if(!x||x.auto===false)return;if(!force&&$('#from').value.trim())return;
+  S.from={l:x.city,city:x.city,c:x.c};$('#from').value=x.city;loadLocal()}
+function screenHome(){
+  const p=profiles().find(x=>x.id===PID);if(!p)return;const x=store.get('home',null)||{};
+  authScreen(`${brand}
+  <div style="display:flex;align-items:center;gap:14px"><span class="av" style="background:${esc(p.color)};width:60px;height:60px;font-size:22px;flex:none">${esc(initials(p.pseudo))}</span>
+    <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><h1 style="margin:0">${esc(p.pseudo)}</h1><p style="margin:0">Mon adresse de départ</p></div></div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="field" style="position:relative"><span class="dot"></span><div style="flex:1"><small>ADRESSE</small><input id="hAddr" autocomplete="off" placeholder="ex. 10 rue de la République, Rouen" value="${esc(x.l||'')}" aria-label="Adresse"></div><div class="sugg" id="sg-hAddr" hidden></div></div>
+    <div style="display:grid;grid-template-columns:120px 1fr;gap:10px">
+      <label class="l">Code postal<input class="inp" id="hCp" inputmode="numeric" maxlength="5" value="${esc(x.cp||'')}" placeholder="76000"></label>
+      <label class="l">Ville<input class="inp" id="hCity" value="${esc(x.city||'')}" placeholder="Rouen"></label></div>
+    <label class="ntrow" style="cursor:pointer"><span style="flex:1"><b style="display:block;font-size:15px">Départ automatique</b><small style="color:var(--mut)">Votre ville est pré-remplie comme départ à chaque calcul.</small></span><input type="checkbox" class="tgl" id="hAuto" ${x.auto===false?'':'checked'}></label>
+    <button class="calcin" id="hSave">Enregistrer mon adresse</button>
+    ${x.c?'<button class="link" id="hDel" style="align-self:center;color:var(--bad)">Effacer mon adresse</button>':''}
+    <button class="link" id="hClose" style="align-self:center">Fermer</button>
+  </div>
+  <div class="trust">${ICON_LOCK}<span>Votre adresse reste uniquement sur ce téléphone. Elle sert seulement à pré-remplir le départ.</span></div>
+  <footer class="authfoot">${verLabel()} · © ${new Date().getFullYear()} Tous droits réservés Ikal</footer>`);
+  S.hAddr=null;autocomplete('hAddr');
+  const sync=()=>{const it=S.hAddr;if(it){const pc=(it.l.match(/\b\d{5}\b/)||[''])[0];if(pc)$('#hCp').value=pc;$('#hCity').value=it.city}};
+  $('#sg-hAddr').addEventListener('mousedown',()=>setTimeout(sync,0));
+  $('#hAddr').addEventListener('keydown',e=>{if(e.key==='Enter')setTimeout(sync,0)});
+  $('#hClose').onclick=()=>{$('#auth').hidden=true};
+  if($('#hDel'))$('#hDel').onclick=()=>{store.set('home',null);if(S.from&&x.city&&$('#from').value===x.city){S.from=null;$('#from').value=''}toast('Adresse effacée');$('#auth').hidden=true};
+  $('#hSave').onclick=async()=>{const btn=$('#hSave');const addr=$('#hAddr').value.trim(),cp=$('#hCp').value.trim(),city=$('#hCity').value.trim();
+    if(!addr&&!city){toast('Saisissez au moins votre ville');return}
+    let it=S.hAddr;btn.disabled=true;btn.textContent='Vérification…';
+    try{if(!it||(city&&it.city!==city)||(addr&&it.l!==addr)){const q=[addr,cp,city].filter(Boolean).join(' ');it=await geocode(q)}
+      const home={l:addr||it.l,cp:cp||(it.l.match(/\b\d{5}\b/)||[''])[0],city:city||it.city,c:it.c,auto:$('#hAuto').checked};
+      store.set('home',home);$('#auth').hidden=true;applyHome(true);toast(home.auto?`Départ automatique : ${home.city}`:'Adresse enregistrée')}
+    catch(e){toast('Adresse introuvable, vérifiez la saisie')}finally{btn.disabled=false;btn.textContent='Enregistrer mon adresse'}};
+}
+$('#homeBtn').onclick=()=>{if(PID)screenHome()};
+$('#homeBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(PID)screenHome()}};
 function verLabel(){const v='__APP_VERSION__';return v.startsWith('__')?'GoCheap · version web':'GoCheap v'+v}
 function screenPick(){
   const ps=profiles(),cur=store.raw('active',null);
