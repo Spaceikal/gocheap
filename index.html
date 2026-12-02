@@ -157,6 +157,58 @@ header{flex-wrap:wrap}.logo i{flex:none}
 .shake{animation:shake .35s}
 .me{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,.25)}
 header .logo{flex:1}
+/* ---------- Cartes empilées en quinconce (portefeuille) ---------- */
+.wstack{position:relative;display:flex;flex-direction:column;--stk-top:12px}
+.res .wstack{--stk-top:122px}
+.wstack:not(.open){cursor:pointer}
+.wstack:not(.open):focus-visible{outline:3px solid #93c5fd;outline-offset:3px;border-radius:24px}
+.wcard{position:relative;border-radius:22px;padding:16px 18px;color:#fff;overflow:hidden;
+  box-shadow:0 -10px 22px -8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);transition:max-height .35s ease,margin .35s ease}
+.wcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 40%)}
+.wc0{background:linear-gradient(160deg,#2d2bb0,#16156a)}
+.wc1{background:linear-gradient(160deg,#7140d8,#4b25a3)}
+.wc2{background:linear-gradient(160deg,#f45ea0,#de3a83)}
+.wc3{background:linear-gradient(160deg,#14a898,#0b6b63)}
+.wc4{background:linear-gradient(160deg,#f7a325,#d9760a)}
+.wc5{background:linear-gradient(160deg,#3b4a63,#1e293b)}
+.wstack:not(.open) .wcard:not(.front){max-height:84px;margin-bottom:-24px;padding-bottom:30px}
+.wstack:not(.open) .wcard:not(.front) .wmore{visibility:hidden}
+.wstack:not(.open) .wcard:not(.front):hover{transform:translateY(-3px)}
+.wstack.open .wcard{margin-bottom:10px;animation:wIn .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*55ms)}
+.wstack:not(.open) .wcard{animation:wDrop .32s ease both;animation-delay:calc(var(--i)*35ms)}
+@keyframes wIn{from{opacity:0;transform:translateY(-16px) scale(.97)}}
+@keyframes wDrop{from{transform:translateY(10px)}}
+.wtop{display:flex;align-items:center;gap:10px;min-height:34px;position:relative;z-index:1}
+.wtop .wt{flex:1;min-width:0;display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtop .wt svg{flex:none;opacity:.95}
+.wtop .wv{font-size:24px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}
+.wtop .wv small{font-size:14px;font-weight:600;opacity:.85}
+.wmore{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.wsub{font-size:13.5px;color:rgba(255,255,255,.82);line-height:1.45}
+.wbar{display:flex;flex-direction:column;gap:7px}
+.wbar>div{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:rgba(255,255,255,.9)}
+.wbar>div b{font-weight:700;color:#fff}
+.wbar .tr{height:9px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.wbar .tr i{display:block;height:100%;border-radius:inherit;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.5)}
+.wlines{display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.wlines>div{display:flex;justify-content:space-between;gap:12px;color:rgba(255,255,255,.85)}
+.wlines>div b{color:#fff;white-space:nowrap}
+.wacts{display:flex;gap:8px;flex-wrap:wrap}
+.wbtn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:13.5px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.wbtn.ic{width:40px;padding:0;justify-content:center}
+.wbtn:active{transform:scale(.96)}
+.wcount{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;padding:0 9px;border-radius:999px;background:rgba(0,0,0,.28);font-size:12px;font-weight:700}
+.wback{position:sticky;top:var(--stk-top);z-index:20;align-self:flex-start;width:42px;height:42px;margin:8px 0 -50px 10px;border-radius:50%;
+  display:grid;place-items:center;color:#fff;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+  box-shadow:0 8px 22px rgba(15,23,42,.35),inset 0 1px 0 rgba(255,255,255,.55);animation:wIn .3s ease both}
+.wback:active{transform:scale(.92)}
+.wstack.open .wcard.first .wtop{padding-left:46px}
+.wstack:not(.open) .wback{display:none}
+.whint{text-align:center;font-size:12px;color:var(--mut);margin-top:8px}
+.res .whint,.stbox .whint{color:#94a3b8}
+
 .logo i#homeBtn{cursor:pointer;transition:transform .15s}.logo i#homeBtn:active{transform:scale(.92)}
 .rtgl{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0}
 .rtgl svg{transition:transform .2s}.rtgl[aria-expanded=true] svg{transform:rotate(180deg)}
@@ -384,8 +436,9 @@ header .logo{flex:1}
       <div class="kpi"><span>Par jour</span><b id="vDay"></b></div>
       <div class="kpi"><span>Distance</span><b id="vKm"></b></div>
     </div>
-    <div class="vbars" id="vBars"></div>
-    <div class="lines" id="vLegs"></div>
+    <div class="vbars" id="vBars" hidden></div>
+    <div class="lines" id="vLegs" hidden></div>
+    <div id="vStack"></div>
     <div id="mapV" style="height:300px;border-radius:14px;overflow:hidden;background:var(--dark2)"></div>
     <div class="hint" style="color:#94a3b8" id="vNote"></div>
     <div class="acts">
@@ -398,12 +451,13 @@ header .logo{flex:1}
   <div class="res" id="resB" hidden>
     <div class="rhead"><div class="rsub" style="min-height:40px"><span style="color:#fff;font-weight:700;font-size:14px;white-space:nowrap">Budget</span><span class="rmini" id="bMini" style="white-space:nowrap"></span><div class="qacts" id="bActs"><button data-q="bSave" aria-label="Enregistrer" title="Enregistrer"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button data-q="bShare" aria-label="Envoyer (partager)" title="Envoyer (partager)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button><button data-q="bCopy" aria-label="Copier le résumé" title="Copier le résumé"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><button data-q="bSms" aria-label="Envoyer par SMS" title="Envoyer par SMS"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></button><button data-q="bWa" aria-label="Envoyer par WhatsApp" title="Envoyer par WhatsApp"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg></button></div></div></div>
     <div><div style="font-size:14px;color:#94a3b8" id="bLabel">Distance possible</div><div class="big" id="bKm">—</div><div style="font-size:14px;color:#cbd5e1" id="bVeh"></div></div>
-    <div class="kpis">
+    <div class="kpis" hidden>
       <div class="kpi"><span>Litres</span><b id="bL"></b></div>
       <div class="kpi"><span>Aller-retour</span><b id="bAR"></b></div>
       <div class="kpi"><span>Réservoir</span><b id="bTank"></b></div>
     </div>
-    <div class="lines" id="bLines"></div>
+    <div class="lines" id="bLines" hidden></div>
+    <div id="bStack"></div>
     <div class="hint" style="color:#cbd5e1" id="bHint"></div>
     <div class="acts acts5"><button class="ghost" id="bSave"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Enregistrer</button><button class="ghost" id="bShare"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Envoyer</button><button class="ghost" id="bCopy"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier</button><button class="ghost" id="bSms"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>SMS</button><button class="ghost" id="bWa"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg>WhatsApp</button></div>
   </div>
@@ -449,7 +503,7 @@ header .logo{flex:1}
       <button class="sthead" id="stToggle" aria-expanded="false" aria-controls="stBody"><span style="flex:1;min-width:0;text-align:left"><b id="stTitle">Stations sur le trajet</b><small id="stSub">Recherche…</small></span><span class="stchev"><svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
       <div id="stBody" hidden class="grid" style="gap:8px;margin-top:10px">
         <div class="legend"><span><i style="background:#16a34a"></i>parmi les moins chères</span><span><i style="background:#d97706"></i>dans la moyenne</span><span><i style="background:#dc2626"></i>plus chères</span></div>
-        <div class="hint" style="color:#94a3b8">Touchez la coche verte pour recalculer avec le prix d'une station.</div>
+        <div class="hint" style="color:#94a3b8">Touchez « Utiliser ce prix » pour recalculer avec le prix d'une station.</div>
         <div id="stList" class="grid" style="gap:6px"></div>
       </div>
     </div>
@@ -469,7 +523,7 @@ header .logo{flex:1}
     <div class="acts acts5"><button class="ghost" id="save"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Enregistrer</button><button class="ghost" id="share"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Envoyer</button><button class="ghost" id="copy"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier</button><button class="ghost" id="sms"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>SMS</button><button class="ghost" id="wa"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg>WhatsApp</button></div>
   </div>
   <div class="card" id="recent">
-    <div class="between"><h2>Derniers trajets</h2><span style="display:flex;align-items:center;gap:6px"><button class="link" data-goto="histo">Tout voir</button><button class="rtgl" id="recentTgl" hidden aria-expanded="false" aria-label="Déplier les derniers trajets"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></span></div>
+    <div class="between"><h2>Derniers trajets</h2><span style="display:flex;align-items:center;gap:6px"><button class="link" data-goto="histo">Tout voir</button></span></div>
     <div id="recentList" class="grid" style="gap:8px"></div>
   </div>
  </div>
@@ -775,7 +829,7 @@ function renderBudget(){
   const amt=parseFloat($('#bAmount').value), price=parseFloat($('#price').value), v=vehicleForCalc(), drive=parseFloat($('#bDrive').value)||1;
   $$('#bChips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.amt===String(amt)||(b.dataset.amt==='plein'&&S.bPlein&&+amt===S.bPlein)));
   if(!(amt>0)||!(price>0)||!v){$('#bKm').textContent='—';$('#bLabel').textContent='Saisissez un montant';$('#bVeh').textContent=v?`${v.name} · ${num(v.cons)} L/100 km`:'Indiquez la consommation du véhicule';
-    $('#bMini').textContent='';    ['bL','bAR','bTank'].forEach(id=>$('#'+id).textContent='');$('#bLines').innerHTML='';$('#bHint').textContent='';return}
+    $('#bMini').textContent='';$('#bStack').innerHTML='';    ['bL','bAR','bTank'].forEach(id=>$('#'+id).textContent='');$('#bLines').innerHTML='';$('#bHint').textContent='';return}
   const cons=v.cons*drive, L=amt/price, km=L/cons*100, fu=FUELS[S.fuel];
   $('#bLabel').textContent=`Avec ${eur(amt)} de ${fu.n}, vous pouvez rouler environ`;
   $('#bKm').textContent=`${num(km,0)} km`;
@@ -788,6 +842,15 @@ function renderBudget(){
   if(v.tank){lines.push(['Un plein ('+v.tank+' L)',`${eur(v.tank*price)} · ≈ ${num(v.tank/cons*100,0)} km`]);if(L>v.tank)lines.push(['Attention',`${num(L/v.tank,1)} pleins : plus qu'un réservoir`])}
   lines.push(['CO₂ émis (approx.)',`${num(L*fu.co2,0)} kg`]);
   $('#bLines').innerHTML=lines.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+  const tankP=v.tank?L/v.tank:null,full=v.tank?v.tank/cons*100:null;
+  $('#bStack').innerHTML=wstack('bud',[
+    {ic:WI.drop,t:'Réservoir',v:`${num(L)} <small>L</small>`,sub:v.tank?(L>v.tank?`Plus qu'un réservoir : ${num(L/v.tank,1)} pleins de ${v.tank} L.`:`Remplit ${num(tankP*100,0)} % d'un réservoir de ${v.tank} L.`):'Capacité du réservoir inconnue (saisie libre).',
+      bar:v.tank?{l:'Part du réservoir',v:num(Math.min(tankP,9.99)*100,0)+' %',p:Math.min(1,tankP)}:null},
+    {ic:WI.ar,t:'Aller-retour',v:`${num(km/2,0)} <small>km</small>`,sub:`Vous pouvez aller jusqu'à ${num(km/2,0)} km et revenir avec ce budget.`,
+      bar:full?{l:`Autonomie d'un plein ≈ ${num(full,0)} km`,v:num(km/full*100,0)+' %',p:Math.min(1,km/full)}:null},
+    {ic:WI.euro,t:'Coûts',v:`${num(price*cons/100,3)} <small>€/km</small>`,body:`<div class="wlines">${lines.filter(x=>!/^CO/.test(x[0])).map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>`},
+    {ic:WI.leaf,t:'CO₂ émis',v:`${num(L*fu.co2,0)} <small>kg</small>`,sub:`Estimation pour ${num(L)} L de ${fu.n} brûlés.`}
+  ],{label:'détails du budget'});
   const t=hist[0];
   $('#bHint').textContent=(t?`Votre dernier trajet ${t.from} → ${t.to} (${num(t.km*t.ar,0)} km) : ce budget le couvre ${num(km/(t.km*t.ar),1)} fois. `:'')+'Kilomètres sur route, péages non compris.';
 }
@@ -972,7 +1035,13 @@ function renderStations(c){
   $('#stTitle').textContent=`Stations ${FUELS[st.fuel].n} sur le trajet`;
   $('#stSub').textContent=st.list.length?`${st.list.length} à moins de 3 km · dès ${num(st.list[0].p,3)} € à ${st.list[0].ville}`:(st.err?'Prix indisponibles pour le moment':'Aucune station à proximité');
   if(!st.list.length){$('#stList').innerHTML=`<div class="hint" style="color:#94a3b8">${st.err?'Prix des stations indisponibles pour le moment.':'Aucune station trouvée à proximité du trajet.'}</div>`;return}
-  $('#stList').innerHTML=st.list.slice(0,5).map(s=>{const gain=(c.price-s.p)*c.L;return`<div class="st"><div><span class="p" style="color:${s.p<=st.list[0].p+0.0005?'#86efac':'#fff'}">${num(s.p,3)} €</span> · ${esc(s.ville)}<small>${esc(s.adresse)} · à ${num(s.at,0)} km du départ${s.off>0.4?` · détour ~${num(s.off*2,1)} km`:''}${s.h24==='Oui'?' · 24/24':''}${gain>0.05?` · −${eur(gain)} sur ce trajet`:''}</small></div><button data-usest="${esc(String(s.id))}" aria-label="Utiliser ce prix : ${num(s.p,3)} € à ${esc(s.ville)}" title="Utiliser ce prix"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button></div>`}).join('');
+  const top=st.list.slice(0,5),maxG=Math.max(...top.map(s=>(c.price-s.p)*c.L),0.01);
+  $('#stList').innerHTML=wstack('st',top.map((s,i)=>{const gain=(c.price-s.p)*c.L;return{
+    ic:WI.pump,t:esc(s.ville),v:`${num(s.p,3)} <small>€</small>`,
+    sub:`${esc(s.adresse)} · à ${num(s.at,0)} km du départ${s.off>0.4?` · détour ~${num(s.off*2,1)} km`:''}${s.h24==='Oui'?' · 24/24':''}`,
+    bar:gain>0.05?{l:i===0?'La moins chère · économie sur ce trajet':'Économie sur ce trajet',v:'−'+eur(gain),p:gain/maxG}:{l:'Écart avec le prix retenu',v:(gain<-0.005?'+':'')+eur(-gain),p:0},
+    act:`<button class="wbtn" data-usest="${esc(String(s.id))}" aria-label="Utiliser ce prix : ${num(s.p,3)} € à ${esc(s.ville)}">${WI.check}Utiliser ce prix</button>`}}),{label:'stations'});
+  if(0)$('#stList').innerHTML=st.list.slice(0,5).map(s=>{const gain=(c.price-s.p)*c.L;return`<div class="st"><div><span class="p" style="color:${s.p<=st.list[0].p+0.0005?'#86efac':'#fff'}">${num(s.p,3)} €</span> · ${esc(s.ville)}<small>${esc(s.adresse)} · à ${num(s.at,0)} km du départ${s.off>0.4?` · détour ~${num(s.off*2,1)} km`:''}${s.h24==='Oui'?' · 24/24':''}${gain>0.05?` · −${eur(gain)} sur ce trajet`:''}</small></div><button data-usest="${esc(String(s.id))}" aria-label="Utiliser ce prix : ${num(s.p,3)} € à ${esc(s.ville)}" title="Utiliser ce prix"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button></div>`}).join('');
 }
 function drawStationPins(){
   (S.spins||[]).forEach(m=>m.remove());S.spins=[];
@@ -996,13 +1065,14 @@ function saveTrip(){
 }
 const tripHtml=(t,actions)=>`<div class="trip"><div><div class="t">${esc(t.from)} → ${esc(t.to)}${t.ar===2?' ⇄':''}</div><div class="s">${new Date(t.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} · ${num(t.km*t.ar,0)} km · ${esc(t.veh)} · ${num(t.price,3)} €/L</div></div><div class="row" style="flex-wrap:nowrap"><b>${eur(t.cost+(t.toll||0))}</b>${actions?`<div class="act"><button aria-label="Refaire ce trajet" data-redo="${esc(t.id)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button aria-label="Supprimer" data-del="${esc(t.id)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`:''}</div></div>`;
 function renderRecent(){
-  const many=hist.length>=2,open=many&&!!S.recentOpen,tg=$('#recentTgl');
-  tg.hidden=!many;tg.setAttribute('aria-expanded',open);tg.setAttribute('aria-label',open?'Replier les derniers trajets':'Déplier les derniers trajets');
-  const more=Math.min(hist.length,3)-1;
-  $('#recentList').innerHTML=hist.length?hist.slice(0,open?3:1).map(t=>tripHtml(t,true)).join('')+(many&&!open?`<button class="rmore" data-rmore>+ ${more} autre${more>1?'s':''} trajet${more>1?'s':''}</button>`:''):'<div class="empty">Vos trajets enregistrés apparaîtront ici.</div>';
+  if(!hist.length){$('#recentList').innerHTML='<div class="empty">Vos trajets enregistrés apparaîtront ici.</div>';return}
+  const cards=hist.slice(0,5).map(t=>{const tot=t.cost+(t.toll||0);return{
+    ic:WI.route,t:`${esc(t.from)} → ${esc(t.to)}${t.ar===2?' ⇄':''}`,v:eur(tot),
+    sub:`${new Date(t.d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})} · ${num(t.km*t.ar,0)} km · ${esc(t.veh)} · ${num(t.price,3)} €/L`,
+    bar:{l:t.toll?`Carburant · péages ${eur(t.toll)}`:'Carburant',v:eur(t.cost),p:tot?t.cost/tot:1},
+    act:`<button class="wbtn" data-redo="${esc(t.id)}">${WI.redo}Refaire</button><button class="wbtn ic" data-del="${esc(t.id)}" aria-label="Supprimer ce trajet">${WI.del}</button>`}});
+  $('#recentList').innerHTML=wstack('recent',cards,{label:'derniers trajets'});
 }
-$('#recentTgl').onclick=()=>{S.recentOpen=!S.recentOpen;renderRecent()};
-$('#recentList').addEventListener('click',e=>{if(e.target.closest('[data-rmore]')){S.recentOpen=true;renderRecent()}});
 function renderHist(){
   const vehs=[...new Set(hist.map(t=>t.veh))], fv=$('#hVeh').value||'';
   $('#hVeh').innerHTML='<option value="">Tous les véhicules</option>'+vehs.map(v=>`<option${v===fv?' selected':''}>${esc(v)}</option>`).join('');
@@ -1070,6 +1140,38 @@ function openGForm(open){
 }
 function setGMode(m){$$('#gMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gm===m));$('#gCatBox').hidden=m!=='cat';$('#gFreeBox').hidden=m!=='free';if(m==='free')$('#gName').focus()}
 
+
+/* ---------- Cartes empilées en quinconce : composant commun ---------- */
+const WSV=(d,w=20)=>`<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const WI={pump:WSV('<path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M3 11h12"/><path d="M15 8h2a2 2 0 0 1 2 2v7a1.5 1.5 0 0 0 3 0V9l-3-3"/>'),
+  route:WSV('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/>'),
+  redo:WSV('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',17),del:WSV('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',17),
+  check:WSV('<path d="M20 6 9 17l-5-5"/>',17),drop:WSV('<path d="M12 2.7s6 6.4 6 11.3a6 6 0 0 1-12 0c0-4.9 6-11.3 6-11.3z"/>'),
+  ar:WSV('<path d="M4 8h15l-4-4M20 16H5l4 4"/>'),euro:WSV('<path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10h9M4 14h9"/>'),
+  leaf:WSV('<path d="M5 21c0-9 5-15 15-16-1 10-6 15-15 16z"/><path d="M5 21 13 13"/>'),toll:WSV('<path d="M4 20 9 4M20 20 15 4M12 6v2M12 11v2M12 16v2"/>'),
+  bed:WSV('<path d="M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="10" r="2"/>'),meal:WSV('<path d="M7 2v9M4 2v6a3 3 0 0 0 6 0V2M7 11v11M17 22V2c-2.5 1-4 3.5-4 7v4h4"/>'),
+  shield:WSV('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>')};
+const STK={};
+function wcardHtml(c,i,front,first){
+  const more=(c.sub?`<div class="wsub">${c.sub}</div>`:'')+(c.body||'')+(c.bar?`<div class="wbar"><div><span>${c.bar.l}</span><b>${c.bar.v}</b></div><div class="tr"><i style="width:${Math.max(0,Math.min(100,c.bar.p*100)).toFixed(1)}%"></i></div></div>`:'')+(c.act?`<div class="wacts">${c.act}</div>`:'');
+  return `<div class="wcard wc${c.col??i%5}${front?' front':''}${first?' first':''}" style="--i:${i}"><div class="wtop"><span class="wt">${c.ic||''}<span style="overflow:hidden;text-overflow:ellipsis">${c.t}</span></span><span class="wv">${c.v||''}</span></div>${more?`<div class="wmore">${more}</div>`:''}</div>`}
+function wstack(key,cards,o={}){
+  STK[key]={cards,o};const open=!!(S.stk&&S.stk[key])&&cards.length>1;
+  cards.forEach((c,i)=>{if(c.col==null)c.col=i%5});
+  if(cards.length<2)return `<div class="wstack open" data-stk="${key}">${cards.map((c,i)=>wcardHtml(c,i,true,false)).join('')}</div>`.replace(' first','');
+  if(open)return `<div class="wstack open" data-stk="${key}"><button class="wback" data-stkclose="${key}" aria-label="Replier les ${o.label||'cartes'}" title="Replier">${WSV('<path d="M15 18 9 12l6-6"/>',22)}</button>${cards.map((c,i)=>wcardHtml(c,i,true,i===0)).join('')}</div>`;
+  const vis=cards.slice(0,4),n=vis.length;
+  return `<div class="wstack" data-stk="${key}" role="button" tabindex="0" aria-expanded="false" aria-label="Déplier les ${o.label||'cartes'} (${cards.length})">${vis.map((c,k)=>({c,k})).reverse().map(({c,k},j)=>wcardHtml(c,j,k===0,false)).join('')}</div><div class="whint">Touchez la pile pour voir les ${cards.length} ${o.label||'cartes'}</div>`}
+function stkToggle(key,open){S.stk=S.stk||{};S.stk[key]=open;const el=document.querySelector(`.wstack[data-stk="${key}"]`),d=STK[key];if(!el||!d)return;
+  const wrap=document.createElement('div');wrap.innerHTML=wstack(key,d.cards,d.o);
+  const hint=el.nextElementSibling&&el.nextElementSibling.classList.contains('whint')?el.nextElementSibling:null;
+  el.replaceWith(...wrap.childNodes);if(hint)hint.remove();
+  const ne=document.querySelector(`.wstack[data-stk="${key}"]`);
+  if(!open&&ne){const r=ne.getBoundingClientRect();if(r.top<80)scrollTo({top:scrollY+r.top-140,behavior:'smooth'})}
+  if(open&&ne){const b=ne.querySelector('.wback');b&&b.focus({preventScroll:true})}}
+document.addEventListener('click',e=>{const cl=e.target.closest('[data-stkclose]');if(cl){e.stopPropagation();stkToggle(cl.dataset.stkclose,false);return}
+  if(e.target.closest('button,a,input,select'))return;const st=e.target.closest('.wstack:not(.open)');if(st)stkToggle(st.dataset.stk,true)},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.wstack:not(.open)')){e.preventDefault();stkToggle(e.target.dataset.stk,true)}});
 /* ---------- Navigation & évènements ---------- */
 function show(v){['trajet','histo','garage'].forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));if(v==='histo')renderHist();if(v==='garage')renderGarage();scrollTo(0,0)}
 function setAr(n){S.ar=n;$$('#ar button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===n));if(S.last){S.last.ar=n;render()}}
@@ -1391,6 +1493,12 @@ function renderVoyage(){
     +`<hr><div><span>${r.veh.name} · ${num(r.veh.cons)} L/100 · ${FUELS[r.fuel].n} ${num(r.price,3)} €/L</span><b>${num(c.L,0)} L</b></div>`
     +(c.hotel?`<div><span>Hôtel : ${c.nights} nuit${c.nights>1?'s':''} × ${V.rooms} chambre${V.rooms>1?'s':''}</span><b>${eur(c.hotel)}</b></div>`:'')
     +`<div><span>Repas : ${eur(V.meal)} × ${V.pax} pers. × ${c.days} j</span><b>${eur(c.meals)}</b></div>`;
+  const VIC={Carburant:WI.pump,Péages:WI.toll,Hôtel:WI.bed,Repas:WI.meal,Autres:WI.euro,Imprévus:WI.shield};
+  const VSUB={Carburant:`${esc(r.veh.name)} · ${num(r.veh.cons)} L/100 · ${FUELS[r.fuel].n} ${num(r.price,3)} €/L · ${num(c.L,0)} L`,
+    Hôtel:`${c.nights} nuit${c.nights>1?'s':''} × ${V.rooms} chambre${V.rooms>1?'s':''}`,Repas:`${eur(V.meal)} × ${V.pax} pers. × ${c.days} j`,Péages:'Péages Sanef calculés sur les tronçons'};
+  const vc=parts.slice().sort((a,b)=>b[1]-a[1]).map(([n,v])=>({ic:VIC[n]||WI.euro,t:n,v:eur(v),sub:VSUB[n]||'',bar:{l:'Part du budget',v:num(v/c.total*100,0)+' %',p:v/c.total}}));
+  vc.push({ic:WI.route,t:'Tronçons',v:`<span class="wcount">${r.legs.length}</span>`,body:`<div class="wlines">${r.legs.map(l=>`<div><span>${esc(l.from)} → ${esc(l.to)} · ${num(l.km,0)} km${l.min?` · ${Math.floor(l.min/60)} h ${String(Math.round(l.min%60)).padStart(2,'0')}`:''}</span><b>${eur(l.km*r.veh.cons/100*r.price+l.toll)}</b></div>`).join('')}</div>`});
+  $('#vStack').innerHTML=wstack('voy',vc,{label:'postes du voyage'});
   $('#vNote').textContent=[c.stAx.length?`Autoroutes empruntées hors A13/A14 : ${c.stAx.sort((x,y)=>parseInt(x.slice(1))-parseInt(y.slice(1))).join(', ')}. Leurs péages éventuels ne sont pas calculés : ajoutez-les dans « Autres frais » (montant sur autoroutes.fr ou l'appli de la société d'autoroute).`:'',c.est?'Un tronçon a été estimé à vol d\'oiseau.':''].filter(Boolean).join(' ');
   drawVoyageMap();
 }
