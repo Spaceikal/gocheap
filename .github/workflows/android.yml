@@ -56,3 +56,17 @@ jobs:
           EOF
           gh release delete apk --yes --cleanup-tag || true
           gh release create apk GoCheap.apk --title "GoCheap v1.${{ github.run_number }} — ${MSG}" --notes-file notes.md --latest
+      - name: Notification sur le téléphone (ntfy)
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then echo "Secret NTFY_TOPIC absent : pas de notification"; exit 0; fi
+          python3 - <<'PY' > ntfy.json
+          import json, os, subprocess
+          msg = subprocess.check_output(['git','log','-1','--format=%s']).decode().strip()
+          url = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/releases/download/apk/GoCheap.apk'
+          print(json.dumps({'topic': os.environ['NTFY_TOPIC'], 'title': 'GoCheap v1.' + os.environ['GITHUB_RUN_NUMBER'] + ' est prête',
+            'message': msg + '\nTouchez pour télécharger la mise à jour.', 'tags': ['fuelpump'], 'priority': 4,
+            'click': url, 'actions': [{'action': 'view', 'label': 'Télécharger l\'APK', 'url': url, 'clear': True}]}))
+          PY
+          curl -fsS -H "Content-Type: application/json" -d @ntfy.json https://ntfy.sh/ >/dev/null && echo "Notification envoyée"
