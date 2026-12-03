@@ -6,6 +6,7 @@
 <title>GoCheap — coût carburant</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2563eb">
+<script>try{var t=localStorage.getItem('gocheap_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19,7 +20,9 @@
    COLOUR : fond gris-bleu clair, bleu #2563eb, encre #0f172a
    LAYOUT : une colonne mobile, deux colonnes au-delà de 900px */
 :root{--bg:#f4f6fa;--card:#fff;--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--acc:#2563eb;--acc-soft:#eef3ff;--acc-ink:#1e3a8a;--dark:#0f172a;--dark2:#1e293b;--ok:#15803d;--bad:#b91c1c}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1020;--card:#131a2c;--ink:#e5e9f2;--mute:#a3adc2;--line:#26304a;--acc-soft:#17244a;--acc-ink:#bcd0ff;--dark:#1b2540;--dark2:#26324f}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1020;--card:#131a2c;--ink:#e5e9f2;--mute:#a3adc2;--line:#26304a;--acc-soft:#17244a;--acc-ink:#bcd0ff;--dark:#1b2540;--dark2:#26324f;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1020;--card:#131a2c;--ink:#e5e9f2;--mute:#a3adc2;--line:#26304a;--acc-soft:#17244a;--acc-ink:#bcd0ff;--dark:#1b2540;--dark2:#26324f;--bad:#f87171;--ok:#4ade80;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}
@@ -157,6 +160,32 @@ header{flex-wrap:wrap}.logo i{flex:none}
 .shake{animation:shake .35s}
 .me{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,.25)}
 header .logo{flex:1}
+/* Thème sombre : écrans d'accueil */
+:root[data-theme=dark] .auth{background:#0b1020;color:#e5e9f2;color-scheme:dark;--card:#131a2c;--ink:#e5e9f2;--mute:#a3adc2;--line:#26304a;--acc-soft:#17244a;--acc-ink:#bcd0ff}
+:root[data-theme=dark] .auth p{color:#a3adc2}
+:root[data-theme=dark] .sso{background:#131a2c;color:#e5e9f2;border-color:#26304a}
+:root[data-theme=dark] .sso.dark{background:#e5e9f2;color:#0b1020;border-color:#e5e9f2}
+:root[data-theme=dark] .pcard,.prow,.auth .inp{background:#131a2c;color:#e5e9f2;border-color:#26304a}
+:root[data-theme=dark] .sw{border-color:#131a2c;box-shadow:0 0 0 1px #3b4a63}
+:root[data-theme=dark] .sw[aria-pressed=true]{box-shadow:0 0 0 3px #e5e9f2}
+:root[data-theme=dark] .trust{background:#17244a;color:#bcd0ff}
+:root[data-theme=dark] .authfoot{color:#7c879d}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme]) .auth{background:#0b1020;color:#e5e9f2;color-scheme:dark;--card:#131a2c;--ink:#e5e9f2;--mute:#a3adc2;--line:#26304a;--acc-soft:#17244a;--acc-ink:#bcd0ff}
+:root:not([data-theme]) .auth p{color:#a3adc2}
+:root:not([data-theme]) .sso{background:#131a2c;color:#e5e9f2;border-color:#26304a}
+:root:not([data-theme]) .sso.dark{background:#e5e9f2;color:#0b1020;border-color:#e5e9f2}
+:root:not([data-theme]) .pcard,.prow,.auth .inp{background:#131a2c;color:#e5e9f2;border-color:#26304a}
+:root:not([data-theme]) .sw{border-color:#131a2c;box-shadow:0 0 0 1px #3b4a63}
+:root:not([data-theme]) .sw[aria-pressed=true]{box-shadow:0 0 0 3px #e5e9f2}
+:root:not([data-theme]) .trust{background:#17244a;color:#bcd0ff}
+:root:not([data-theme]) .authfoot{color:#7c879d}
+}
+
+.thm{width:40px;height:40px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;position:relative;transition:transform .15s}
+.thm:active{transform:scale(.92)}.thm svg{transition:transform .4s}.thm:hover svg{transform:rotate(-20deg)}
+.thm small{position:absolute;right:-3px;bottom:-3px;font-size:9px;font-weight:800;background:var(--acc);color:#fff;border-radius:6px;padding:0 4px;line-height:14px}
+html.thx *,html.thx *::before,html.thx *::after{transition:background-color .35s ease,border-color .35s ease,color .35s ease!important}
 /* ---------- Cartes empilées en quinconce (portefeuille) ---------- */
 .wstack{position:relative;display:flex;flex-direction:column;--stk-top:12px}
 .res .wstack{--stk-top:122px}
@@ -323,6 +352,7 @@ header .logo{flex:1}
 <div class="wrap">
 <header>
   <div class="logo"><i id="homeBtn" role="button" tabindex="0" aria-label="Mon adresse de départ" title="Mon adresse"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M3 11h12"/><path d="M15 8h2a2 2 0 0 1 2 2v7a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg></i>GoCheap</div>
+  <button class="thm" id="thm" aria-label="Thème : automatique" title="Thème"></button>
   <button class="me" id="me" aria-label="Mon profil" hidden></button>
   <nav aria-label="Sections">
     <button data-view="trajet" aria-current="page">Trajet</button>
@@ -1194,6 +1224,24 @@ function stkToggle(key,open){S.stk=S.stk||{};S.stk[key]=open;const el=document.q
 document.addEventListener('click',e=>{const cl=e.target.closest('[data-stkclose]');if(cl){e.stopPropagation();stkToggle(cl.dataset.stkclose,false);return}
   if(e.target.closest('button,a,input,select'))return;const st=e.target.closest('.wstack:not(.open)');if(st)stkToggle(st.dataset.stk,true)},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.wstack:not(.open)')){e.preventDefault();stkToggle(e.target.dataset.stk,true)}});
+
+/* ---------- Thème clair / sombre ---------- */
+const THEMES={auto:{n:'automatique',ic:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'},
+  light:{n:'clair',ic:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'},
+  dark:{n:'sombre',ic:'<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/>'}};
+function applyTheme(t,anim){if(!THEMES[t])t='auto';const r=document.documentElement;
+  if(anim){r.classList.add('thx');setTimeout(()=>r.classList.remove('thx'),450)}
+  if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
+  const dk=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',dk?'#0b1020':'#2563eb');
+  try{window.GoCheapAndroid?.theme&&GoCheapAndroid.theme(dk?'dark':'light')}catch(e){}
+  const b=$('#thm');if(b){b.innerHTML=`<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${THEMES[t].ic}</svg>${t==='auto'?'<small>A</small>':''}`;
+    b.setAttribute('aria-label',`Thème : ${THEMES[t].n} (toucher pour changer)`);b.title=`Thème ${THEMES[t].n}`}
+}
+let THEME=(()=>{try{return localStorage.getItem('gocheap_theme')||'auto'}catch(e){return 'auto'}})();
+applyTheme(THEME);
+$('#thm').onclick=()=>{THEME={auto:'light',light:'dark',dark:'auto'}[THEME];try{localStorage.setItem('gocheap_theme',THEME)}catch(e){}applyTheme(THEME,true);toast(`Thème ${THEMES[THEME].n}${THEME==='auto'?' (suit le téléphone)':''}`)};
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>THEME==='auto'&&applyTheme('auto'));
 /* ---------- Navigation & évènements ---------- */
 function show(v){['trajet','histo','garage'].forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));if(v==='histo')renderHist();if(v==='garage')renderGarage();scrollTo(0,0)}
 function setAr(n){S.ar=n;$$('#ar button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===n));if(S.last){S.last.ar=n;render()}}

@@ -127,6 +127,19 @@ public class MainActivity extends Activity {
     /** Export CSV de l'historique vers le dossier Téléchargements. */
     class Bridge {
         /** Envoie le récap via WhatsApp (ou WhatsApp Business) ; à défaut, le menu de partage. */
+        @JavascriptInterface public void theme(final String mode) {
+            runOnUiThread(() -> {
+                boolean dark = "dark".equals(mode);
+                getWindow().setStatusBarColor(dark ? 0xFF0B1020 : 0xFF2563EB);
+                getWindow().setNavigationBarColor(dark ? 0xFF0B1020 : 0xFFF4F6FA);
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    android.view.View d = getWindow().getDecorView();
+                    int f = d.getSystemUiVisibility();
+                    f = dark ? (f & ~android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                    d.setSystemUiVisibility(f);
+                }
+            });
+        }
         @JavascriptInterface public void share(final String text) {
             runOnUiThread(() -> {
                 externalAction = true;
