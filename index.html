@@ -171,6 +171,12 @@ header .logo{flex:1}
 .wc3{background:linear-gradient(160deg,#14a898,#0b6b63)}
 .wc4{background:linear-gradient(160deg,#f7a325,#d9760a)}
 .wc5{background:linear-gradient(160deg,#3b4a63,#1e293b)}
+.wc6{background:linear-gradient(160deg,#1fb0f0,#0369a1)}
+.wc7{background:linear-gradient(160deg,#16c08d,#047857)}
+.wc8{background:linear-gradient(160deg,#fb5a74,#be123c)}
+.wc9{background:linear-gradient(160deg,#cf3ee0,#86198f)}
+.wc10{background:linear-gradient(160deg,#f97a2e,#9a3412)}
+.wc11{background:linear-gradient(160deg,#3b74f0,#1e3a8a)}
 .wstack:not(.open) .wcard:not(.front){max-height:84px;margin-bottom:-24px;padding-bottom:30px}
 .wstack:not(.open) .wcard:not(.front) .wmore{visibility:hidden}
 .wstack:not(.open) .wcard:not(.front):hover{transform:translateY(-3px)}
@@ -431,7 +437,7 @@ header .logo{flex:1}
  <div class="grid">
   <div class="res" id="resV" hidden>
     <div><div style="font-size:14px;color:#94a3b8">Budget total du voyage</div><div class="big" id="vTotal">—</div><div style="font-size:14px;color:#cbd5e1" id="vRoute"></div></div>
-    <div class="kpis">
+    <div class="kpis" hidden>
       <div class="kpi"><span>Par personne</span><b id="vPer"></b></div>
       <div class="kpi"><span>Par jour</span><b id="vDay"></b></div>
       <div class="kpi"><span>Distance</span><b id="vKm"></b></div>
@@ -473,7 +479,8 @@ header .logo{flex:1}
       </div>
     </div>
     <div><div style="font-size:14px;color:#94a3b8" id="rLabel">Coût carburant estimé</div><div class="big" id="rCost">—</div><div style="font-size:14px;color:#cbd5e1" id="rRoute"></div><div style="font-size:14px;color:#fde68a;margin-top:4px" id="rToll" hidden></div><div style="font-size:14px;color:#86efac;margin-top:4px" id="rBest" hidden></div></div>
-    <div class="kpis">
+    <div id="tStack"></div>
+    <div class="kpis" hidden>
       <div class="kpi"><span>Distance</span><b id="rKm"></b></div>
       <div class="kpi"><span>Litres</span><b id="rL"></b></div>
       <div class="kpi"><span>€ / km</span><b id="rEkm"></b></div>
@@ -844,12 +851,12 @@ function renderBudget(){
   $('#bLines').innerHTML=lines.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
   const tankP=v.tank?L/v.tank:null,full=v.tank?v.tank/cons*100:null;
   $('#bStack').innerHTML=wstack('bud',[
-    {ic:WI.drop,t:'Réservoir',v:`${num(L)} <small>L</small>`,sub:v.tank?(L>v.tank?`Plus qu'un réservoir : ${num(L/v.tank,1)} pleins de ${v.tank} L.`:`Remplit ${num(tankP*100,0)} % d'un réservoir de ${v.tank} L.`):'Capacité du réservoir inconnue (saisie libre).',
+    {col:0,ic:WI.drop,t:'Réservoir',v:`${num(L)} <small>L</small>`,sub:v.tank?(L>v.tank?`Plus qu'un réservoir : ${num(L/v.tank,1)} pleins de ${v.tank} L.`:`Remplit ${num(tankP*100,0)} % d'un réservoir de ${v.tank} L.`):'Capacité du réservoir inconnue (saisie libre).',
       bar:v.tank?{l:'Part du réservoir',v:num(Math.min(tankP,9.99)*100,0)+' %',p:Math.min(1,tankP)}:null},
-    {ic:WI.ar,t:'Aller-retour',v:`${num(km/2,0)} <small>km</small>`,sub:`Vous pouvez aller jusqu'à ${num(km/2,0)} km et revenir avec ce budget.`,
+    {col:6,ic:WI.ar,t:'Aller-retour',v:`${num(km/2,0)} <small>km</small>`,sub:`Vous pouvez aller jusqu'à ${num(km/2,0)} km et revenir avec ce budget.`,
       bar:full?{l:`Autonomie d'un plein ≈ ${num(full,0)} km`,v:num(km/full*100,0)+' %',p:Math.min(1,km/full)}:null},
-    {ic:WI.euro,t:'Coûts',v:`${num(price*cons/100,3)} <small>€/km</small>`,body:`<div class="wlines">${lines.filter(x=>!/^CO/.test(x[0])).map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>`},
-    {ic:WI.leaf,t:'CO₂ émis',v:`${num(L*fu.co2,0)} <small>kg</small>`,sub:`Estimation pour ${num(L)} L de ${fu.n} brûlés.`}
+    {col:1,ic:WI.euro,t:'Coûts',v:`${num(price*cons/100,3)} <small>€/km</small>`,body:`<div class="wlines">${lines.filter(x=>!/^CO/.test(x[0])).map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>`},
+    {col:7,ic:WI.leaf,t:'CO₂ émis',v:`${num(L*fu.co2,0)} <small>kg</small>`,sub:`Estimation pour ${num(L)} L de ${fu.n} brûlés.`}
   ],{label:'détails du budget'});
   const t=hist[0];
   $('#bHint').textContent=(t?`Votre dernier trajet ${t.from} → ${t.to} (${num(t.km*t.ar,0)} km) : ce budget le couvre ${num(km/(t.km*t.ar),1)} fois. `:'')+'Kilomètres sur route, péages non compris.';
@@ -873,8 +880,21 @@ function render(){
   L.push(['Coût aux 100 km',eur(c.cons*c.price)],['CO₂ émis (approx.)',`${num(c.co2,0)} kg`]);
   if(c.ar===1)L.push(['Si aller-retour',eur(c.fc*2+c.tp.go+c.tp.back)]);
   $('#dLines').innerHTML=L.map(([a,b])=>a==='hr'?'<hr>':`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+  {const det=S.mode==='detail',cards=[];const fu=FUELS[c.fuel];
+    cards.push({col:2,ic:WI.pump,t:'Carburant',v:eur(c.fc),sub:`${num(c.L)} L · ${num(c.cons)} L/100 km · ${fu.n} ${num(c.price,3)} €/L`,
+      bar:c.tollTot>0?{l:'Part du coût total',v:num(c.fc/c.total*100,0)+' %',p:c.fc/c.total}:null});
+    if(c.tollTot>0)cards.push({col:4,ic:WI.toll,t:'Péages',v:eur(c.tollTot),sub:c.ar===2?`Aller ${eur(c.tp.go)} · retour ${eur(c.tp.back)}`:'Calcul Sanef sur l\'itinéraire',
+      bar:{l:'Part du coût total',v:num(c.tollTot/c.total*100,0)+' %',p:c.tollTot/c.total}});
+    cards.push({col:6,ic:WI.route,t:'Distance',v:`${num(c.km,0)} <small>km</small>`,sub:`${esc(c.from)} → ${esc(c.to)}${c.ar===2?' · aller-retour':''}${c.min?' · '+hm(c.min)+(c.ar===2?' × 2':''):''}${c.free?' · sans péages':''}`});
+    if(c.tankPct!=null)cards.push({col:0,ic:WI.drop,t:'Réservoir',v:`${num(c.tankPct,0)} <small>%</small>`,sub:c.tankPct>100?`${Math.ceil(c.tankPct/100-1)} plein(s) à prévoir en route.`:`${num(c.L)} L sur ${c.veh.tank} L.`,
+      bar:{l:'Part du réservoir',v:num(Math.min(c.tankPct,999),0)+' %',p:Math.min(1,c.tankPct/100)}});
+    if(c.pax>1)cards.push({col:9,ic:WSV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'),t:'Par personne',v:eur(c.perPax),sub:`Total ${eur(c.total)} partagé entre ${c.pax} personnes.`,bar:{l:'Part de chacun',v:num(100/c.pax,0)+' %',p:1/c.pax}});
+    const ln=[['Coût aux 100 km',eur(c.cons*c.price)],['Total du trajet',eur(c.total)]];if(c.ar===1)ln.push(['Si aller-retour',eur(c.fc*2+c.tp.go+c.tp.back)]);
+    cards.push({col:1,ic:WI.euro,t:'Coût au km',v:`${num(c.perKm,3)} <small>€</small>`,body:`<div class="wlines">${ln.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`});
+    if(det)cards.push({col:7,ic:WI.leaf,t:'CO₂ émis',v:`${num(c.co2,0)} <small>kg</small>`,sub:`Estimation pour ${num(c.L)} L de ${fu.n}.`});
+    $('#tStack').innerHTML=wstack('trip',cards,{label:'détails du coût'});}
   renderBest(c); const m=S.mode;
-  $('#detail').hidden=m!=='detail'; $('#dLines').hidden=m!=='detail'; $('#cmp').hidden=m!=='cmp'; $('#mapWrap').hidden=m==='simple'; $('#mapLegend').hidden=m!=='cmp'||!S.alt;
+  $('#detail').hidden=m!=='detail'; $('#dLines').hidden=true; $('#cmp').hidden=m!=='cmp'; $('#mapWrap').hidden=m==='simple'; $('#mapLegend').hidden=m!=='cmp'||!S.alt;
   $('#rMini').textContent=`· ${eur(c.total)}`;
   const stOpen=!!S.stOpen&&m!=='simple'; $('#stBox').hidden=m==='simple'; $('#stBody').hidden=!stOpen; $('#upper').hidden=stOpen; $('#stToggle').setAttribute('aria-expanded',stOpen);
   $('#dSetSum').textContent=`Conduite ${({'0.9':'éco','1':'normale','1.15':'dynamique'})[$('#dDrive').value]||'normale'} · ${c.pax} pers. · Péages ${c.free?'aucun (nationales)':({auto:'auto',man:'saisis',none:'aucun'})[$('#dTollMode').value]}${c.tollTot>0?' '+eur(c.tollTot):''}`;
@@ -1154,10 +1174,12 @@ const WI={pump:WSV('<path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d=
 const STK={};
 function wcardHtml(c,i,front,first){
   const more=(c.sub?`<div class="wsub">${c.sub}</div>`:'')+(c.body||'')+(c.bar?`<div class="wbar"><div><span>${c.bar.l}</span><b>${c.bar.v}</b></div><div class="tr"><i style="width:${Math.max(0,Math.min(100,c.bar.p*100)).toFixed(1)}%"></i></div></div>`:'')+(c.act?`<div class="wacts">${c.act}</div>`:'');
-  return `<div class="wcard wc${c.col??i%5}${front?' front':''}${first?' first':''}" style="--i:${i}"><div class="wtop"><span class="wt">${c.ic||''}<span style="overflow:hidden;text-overflow:ellipsis">${c.t}</span></span><span class="wv">${c.v||''}</span></div>${more?`<div class="wmore">${more}</div>`:''}</div>`}
+  return `<div class="wcard wc${c.col??i%12}${front?' front':''}${first?' first':''}" style="--i:${i}"><div class="wtop"><span class="wt">${c.ic||''}<span style="overflow:hidden;text-overflow:ellipsis">${c.t}</span></span><span class="wv">${c.v||''}</span></div>${more?`<div class="wmore">${more}</div>`:''}</div>`}
 function wstack(key,cards,o={}){
   STK[key]={cards,o};const open=!!(S.stk&&S.stk[key])&&cards.length>1;
-  cards.forEach((c,i)=>{if(c.col==null)c.col=i%5});
+  const used=new Set(),ORD=[0,1,2,3,4,6,7,8,9,10,11,5];
+  cards.forEach(c=>{if(c.col!=null&&!used.has(c.col))used.add(c.col);else c.col=null});
+  cards.forEach(c=>{if(c.col==null){const f=ORD.find(x=>!used.has(x));c.col=f??0;used.add(c.col)}});
   if(cards.length<2)return `<div class="wstack open" data-stk="${key}">${cards.map((c,i)=>wcardHtml(c,i,true,false)).join('')}</div>`.replace(' first','');
   if(open)return `<div class="wstack open" data-stk="${key}"><button class="wback" data-stkclose="${key}" aria-label="Replier les ${o.label||'cartes'}" title="Replier">${WSV('<path d="M15 18 9 12l6-6"/>',22)}</button>${cards.map((c,i)=>wcardHtml(c,i,true,i===0)).join('')}</div>`;
   const vis=cards.slice(0,4),n=vis.length;
@@ -1493,11 +1515,14 @@ function renderVoyage(){
     +`<hr><div><span>${r.veh.name} · ${num(r.veh.cons)} L/100 · ${FUELS[r.fuel].n} ${num(r.price,3)} €/L</span><b>${num(c.L,0)} L</b></div>`
     +(c.hotel?`<div><span>Hôtel : ${c.nights} nuit${c.nights>1?'s':''} × ${V.rooms} chambre${V.rooms>1?'s':''}</span><b>${eur(c.hotel)}</b></div>`:'')
     +`<div><span>Repas : ${eur(V.meal)} × ${V.pax} pers. × ${c.days} j</span><b>${eur(c.meals)}</b></div>`;
+  const VCOL={Carburant:2,Péages:4,Hôtel:11,Repas:10,Autres:5,Imprévus:3};
   const VIC={Carburant:WI.pump,Péages:WI.toll,Hôtel:WI.bed,Repas:WI.meal,Autres:WI.euro,Imprévus:WI.shield};
   const VSUB={Carburant:`${esc(r.veh.name)} · ${num(r.veh.cons)} L/100 · ${FUELS[r.fuel].n} ${num(r.price,3)} €/L · ${num(c.L,0)} L`,
     Hôtel:`${c.nights} nuit${c.nights>1?'s':''} × ${V.rooms} chambre${V.rooms>1?'s':''}`,Repas:`${eur(V.meal)} × ${V.pax} pers. × ${c.days} j`,Péages:'Péages Sanef calculés sur les tronçons'};
-  const vc=parts.slice().sort((a,b)=>b[1]-a[1]).map(([n,v])=>({ic:VIC[n]||WI.euro,t:n,v:eur(v),sub:VSUB[n]||'',bar:{l:'Part du budget',v:num(v/c.total*100,0)+' %',p:v/c.total}}));
-  vc.push({ic:WI.route,t:'Tronçons',v:`<span class="wcount">${r.legs.length}</span>`,body:`<div class="wlines">${r.legs.map(l=>`<div><span>${esc(l.from)} → ${esc(l.to)} · ${num(l.km,0)} km${l.min?` · ${Math.floor(l.min/60)} h ${String(Math.round(l.min%60)).padStart(2,'0')}`:''}</span><b>${eur(l.km*r.veh.cons/100*r.price+l.toll)}</b></div>`).join('')}</div>`});
+  const vc=parts.slice().sort((a,b)=>b[1]-a[1]).map(([n,v])=>({col:VCOL[n],ic:VIC[n]||WI.euro,t:n,v:eur(v),sub:VSUB[n]||'',bar:{l:'Part du budget',v:num(v/c.total*100,0)+' %',p:v/c.total}}));
+  vc.push({col:9,ic:WSV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'),t:'Par personne',v:eur(c.per),sub:`${eur(c.perDay)} par jour · ${V.pax} voyageur${V.pax>1?'s':''}`,bar:{l:'Part de chacun',v:num(100/Math.max(1,V.pax),0)+' %',p:1/Math.max(1,V.pax)}});
+  vc.push({col:6,ic:WSV('<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'),t:'Distance',v:`${num(c.km,0)} <small>km</small>`,sub:`${r.legs.length} tronçon${r.legs.length>1?'s':''} · ${c.days} jour${c.days>1?'s':''}`});
+  vc.push({col:8,ic:WI.route,t:'Tronçons',v:`<span class="wcount">${r.legs.length}</span>`,body:`<div class="wlines">${r.legs.map(l=>`<div><span>${esc(l.from)} → ${esc(l.to)} · ${num(l.km,0)} km${l.min?` · ${Math.floor(l.min/60)} h ${String(Math.round(l.min%60)).padStart(2,'0')}`:''}</span><b>${eur(l.km*r.veh.cons/100*r.price+l.toll)}</b></div>`).join('')}</div>`});
   $('#vStack').innerHTML=wstack('voy',vc,{label:'postes du voyage'});
   $('#vNote').textContent=[c.stAx.length?`Autoroutes empruntées hors A13/A14 : ${c.stAx.sort((x,y)=>parseInt(x.slice(1))-parseInt(y.slice(1))).join(', ')}. Leurs péages éventuels ne sont pas calculés : ajoutez-les dans « Autres frais » (montant sur autoroutes.fr ou l'appli de la société d'autoroute).`:'',c.est?'Un tronçon a été estimé à vol d\'oiseau.':''].filter(Boolean).join(' ');
   drawVoyageMap();
